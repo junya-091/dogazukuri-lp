@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ページが見つかりません | ドーガづくり</title>
+    <meta name="robots" content="noindex">
+    <meta name="theme-color" content="#000000">
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="/css/fonts.css?v=onetake-20261111">
+    <link rel="stylesheet" href="/css/core.css?v=onetake-20261208">
+    <style>
+        .ns { position: relative; min-height: 100vh; min-height: 100svh; display: grid; place-items: center; padding: 48px var(--gutter); overflow: hidden; background: #000; }
+        .ns__bars { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(7, 1fr); opacity: .16; }
+        .ns__bars i:nth-child(1) { background: #c0c0c0; } .ns__bars i:nth-child(2) { background: #c0c000; } .ns__bars i:nth-child(3) { background: #00c0c0; }
+        .ns__bars i:nth-child(4) { background: #00c000; } .ns__bars i:nth-child(5) { background: #c000c0; } .ns__bars i:nth-child(6) { background: #c00000; } .ns__bars i:nth-child(7) { background: #0000c0; }
+        .ns__noise { position: absolute; inset: 0; opacity: .12; mix-blend-mode: screen; background-image: repeating-linear-gradient(0deg, rgba(255,255,255,.5) 0 1px, transparent 1px 3px); }
+        .ns__panel { position: relative; display: grid; gap: 18px; justify-items: center; text-align: center; max-width: 640px; padding: clamp(28px, 5vw, 48px); background: rgba(0, 0, 0, .86); border: 1px solid var(--slate-line); }
+        .ns .ns__code { font-family: var(--font-display); font-weight: 900; font-size: clamp(5rem, 18vw, 10rem); line-height: .85; letter-spacing: .02em; }
+        .ns .ns__tag { font-family: var(--font-mono); font-size: var(--fs-hud); letter-spacing: .2em; color: var(--tally-red); display: inline-flex; align-items: center; gap: 8px; }
+        .ns__tag::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--tally-red); animation: ns-blink 1s steps(1) infinite; }
+        @keyframes ns-blink { 50% { opacity: 0; } }
+        .ns h1 { font-size: clamp(1.3rem, 3vw, 1.8rem); }
+        .ns p:not([class]) { color: rgba(245, 245, 242, .8); font-size: .95rem; }
+        .ns__actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 8px; }
+        .ns .ns__tc { font-family: var(--font-mono); font-size: .66rem; color: var(--dim); letter-spacing: .1em; }
+        @media (prefers-reduced-motion: reduce) { .ns__tag::before { animation: none; } }
+    </style>
+</head>
+<body>
+    <main class="ns">
+        <div class="ns__bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        <div class="ns__noise" aria-hidden="true"></div>
+        <div class="ns__panel">
+            <p class="ns__tag">NO SIGNAL</p>
+            <p class="ns__code" aria-hidden="true">404</p>
+            <h1>お探しのページが見つかりません</h1>
+            <p>URLが変わったか、ページが削除された可能性があります。<br>トップページから目的のページを探してください。</p>
+            <div class="ns__actions">
+                <a class="btn btn--primary" href="/"><span class="btn__dot" aria-hidden="true"></span>トップページへ</a>
+                <a class="btn btn--ghost" href="/contact.html">お問い合わせ</a>
+            </div>
+        </div>
+    </main>
+</body>
+</html>

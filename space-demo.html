@@ -3,84 +3,158 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="theme-color" content="#08111f">
-    <meta name="description" content="ドーガづくりの1LDKと仮想スタジオを、歩行・俯瞰・360°モードで体験できます。">
-    <title>3D空間体験 | ドーガづくり</title>
+    <meta name="theme-color" content="#000000">
+    <title>歩ける3D空間デモ | ドーガづくり</title>
+    <meta name="description" content="1LDKと仮想スタジオを、俯瞰・歩行・360°で体験できる3D空間のデモです。間取りからの移動、画角の確認、スチルの保存まで、ブラウザだけで操作できます。">
+    <meta property="og:title" content="歩ける3D空間デモ | ドーガづくり">
+    <meta property="og:description" content="間取りの中を歩き、見回し、カメラ位置まで確かめられる3D空間のデモ。">
+    <meta property="og:type" content="website">
+    <meta property="og:image" content="https://dogazukuri-b.pages.dev/assets/space-demo/space-demo-1ldk.jpg">
+    <meta name="twitter:card" content="summary_large_image">
     <link rel="canonical" href="https://junya-091.github.io/dogazukuri-lp/space-demo.html">
     <link rel="icon" href="favicon.svg" type="image/svg+xml">
-    <link rel="stylesheet" href="space-demo.css">
-    <script type="module" src="space-demo.bundle.js"></script>
+    <link rel="stylesheet" href="css/fonts.css?v=onetake-20261111">
+    <link rel="stylesheet" href="css/core.css?v=onetake-20261208">
+    <link rel="stylesheet" href="space-demo.css?v=20261208g">
+    <script type="module" src="space-demo.bundle.js?v=20261208g"></script>
 </head>
-<body>
-    <a class="skip-link" href="#space-canvas">3D空間へ移動</a>
-    <main class="space-app">
-        <header class="space-header">
-            <a class="brand" href="index.html#top" aria-label="ドーガづくり トップへ戻る">ドーガづくり <span>SPACE DEMO</span></a>
-            <a class="back-link" href="index.html#demo-title">LPへ戻る</a>
-        </header>
+<body class="sd-page">
+    <a class="skip-link" href="#space-wrap">3D空間へ移動</a>
 
-        <section class="space-intro" aria-labelledby="space-title">
-            <div>
-                <p class="eyebrow">INTERACTIVE EXPERIENCE</p>
-                <h1 id="space-title">歩ける3D／360°体験</h1>
-                <p>空間を切り替え、視点を動かして、部屋のつながりを確かめてみてください。</p>
+    <header class="nav sd-nav is-compact" id="siteNav">
+        <div class="sd-nav__left">
+            <a href="index.html" class="brand" aria-label="ドーガづくり トップページへ">
+                <svg class="brand__mark" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><rect x="1" y="1" width="62" height="62" rx="3" fill="none" stroke="#26262b" stroke-width="2"/><path d="M17 14h17c12 0 21 7 21 18s-9 18-21 18H17V14zm11 10v20h6c6 0 10-4 10-10s-4-10-10-10h-6z" fill="#2b5bff"/></svg>
+                <span>
+                    <span class="brand__name">ドーガづくり</span>
+                    <span class="brand__sub">DOGA ZUKURI</span>
+                </span>
+            </a>
+            <a class="sd-nav__back" href="index.html#experience"><span aria-hidden="true">←</span> トップへ戻る</a>
+        </div>
+        <a class="btn btn--primary sd-nav__cta" href="contact.html?topic=web3d"><span class="sd-nav__cta-long">3D・Webを</span>相談する</a>
+    </header>
+
+    <main id="main" class="sd" data-accent="blue">
+        <section class="sd-app" aria-labelledby="sd-title">
+            <div class="sd-head">
+                <div class="sd-head__copy">
+                    <h1 id="sd-title"><span class="sd-head__dot" aria-hidden="true"></span>歩ける3D空間</h1>
+                    <p class="sd-head__lead">間取りの中を歩いて、見回せるデモです。</p>
+                </div>
+                <p id="space-status" class="sd-status t-mono" role="status" aria-live="polite">3D空間を準備しています…</p>
             </div>
-            <p id="space-status" class="status" role="status" aria-live="polite">3D空間を準備しています…</p>
+
+            <div class="sd-stage">
+                <section class="sd-monitor" aria-label="3D空間のモニター">
+                    <div id="space-wrap" class="sd-viewport">
+                        <div class="sd-frame" id="sd-frame">
+                        <canvas id="space-canvas" aria-label="操作できる3D空間。キーボードか画面のボタンで操作できます"></canvas>
+
+                        <div class="vf" aria-hidden="true">
+                            <div class="vf__thirds" id="vf-thirds"><i></i><i></i><i></i><i></i></div>
+                            <div class="vf__safe"><i></i><i></i><i></i><i></i></div>
+                            <span class="vf__center"></span>
+                            <div class="vf__tl"><span class="vf__rec">REC</span><span id="vf-mode">俯瞰</span><span class="vf__ar" id="vf-ar" hidden></span></div>
+                            <div class="vf__hdg">
+                                <div class="vf__tape"><div class="vf__strip" id="vf-strip"></div></div>
+                                <span class="vf__hdgval" id="vf-hdg">0°</span>
+                            </div>
+                            <div class="vf__tr"><b id="vf-mm">28mm</b></div>
+                            <div class="vf__bl"><b id="vf-loc">1LDK</b></div>
+                            <div class="vf__br"><b id="vf-tc">00:00:00:00</b></div>
+                        </div>
+                        <button type="button" class="vf__nearby" id="interact" hidden></button>
+                        <div class="vf__flash" id="vf-flash"></div>
+                        <p class="vf__toast t-mono" id="vf-toast" role="status" aria-live="polite"></p>
+                        </div>
+
+                        <p id="space-error" class="sd-error" hidden><strong>3D空間を読み込めませんでした</strong><span data-error-text></span><button id="retry-button" type="button" class="btn btn--ghost">もう一度読み込む</button></p>
+                        <div id="touch-controls" class="sd-touch" hidden aria-label="タッチ操作">
+                            <div class="sd-touch__pad" aria-label="移動操作">
+                                <button type="button" data-move="forward" aria-label="前へ移動">▲</button>
+                                <button type="button" data-move="left" aria-label="左へ移動">◀</button>
+                                <button type="button" data-move="back" aria-label="後ろへ移動">▼</button>
+                                <button type="button" data-move="right" aria-label="右へ移動">▶</button>
+                            </div>
+                            <button id="touch-interact" type="button">調べる</button>
+                        </div>
+                    </div>
+                    <div class="sd-monitor__bar sd-monitor__bar--bottom">
+                        <div class="sd-switch" role="group" aria-label="視点モード">
+                            <button type="button" data-mode="orbit" aria-pressed="true"><kbd>1</kbd>俯瞰</button>
+                            <button type="button" data-mode="walk" aria-pressed="false"><kbd>2</kbd>歩く</button>
+                            <button type="button" data-mode="pano" aria-pressed="false"><kbd>3</kbd>360°</button>
+                        </div>
+                        <div class="sd-aspect">
+                            <span class="sd-aspect__label">画角</span>
+                            <div class="sd-guides" role="group" aria-label="画面の形">
+                                <button type="button" data-guide="off" aria-pressed="true">全体</button>
+                                <button type="button" data-guide="16:9" aria-pressed="false">16:9</button>
+                                <button type="button" data-guide="9:16" aria-pressed="false">9:16</button>
+                                <button type="button" data-guide="1:1" aria-pressed="false">1:1</button>
+                            </div>
+                            <button type="button" class="sd-thirds" id="thirds-toggle" aria-pressed="false" title="三分割の線（G）"><span class="sd-thirds__ic" aria-hidden="true"></span>三分割</button>
+                        </div>
+                        <button type="button" id="still-button" class="sd-tool sd-tool--rec"><i aria-hidden="true"></i>スチルを撮る <kbd>C</kbd></button>
+                    </div>
+                </section>
+
+                <aside class="sd-rail" aria-label="空間と画角の操作">
+                    <section class="sd-card" aria-labelledby="rail-scene">
+                        <h2 class="sd-card__h" id="rail-scene"><span>01</span>空間</h2>
+                        <div class="sd-scenes" role="group" aria-label="体験する空間">
+                            <button type="button" data-space="apt" aria-pressed="true"><b>A</b><span>1LDK<small>8 × 6 m</small></span></button>
+                            <button type="button" data-space="studio" aria-pressed="false"><b>B</b><span>スタジオ<small>10 × 7 m</small></span></button>
+                        </div>
+                    </section>
+
+                    <section class="sd-card" aria-labelledby="rail-map">
+                        <h2 class="sd-card__h" id="rail-map"><span>02</span>間取りから移動</h2>
+                        <div class="sd-map" id="sd-map">
+                            <img id="sd-map-img" alt="" hidden>
+                            <canvas id="sd-map-cam" aria-hidden="true"></canvas>
+                            <div id="floor-plan" class="sd-map__pins" role="group" aria-label="間取りのエリアへ移動"></div>
+                            <span class="sd-map__n" aria-hidden="true">北 ↑</span>
+                        </div>
+                        <ol class="sd-shots" id="sd-shots" aria-label="移動できるエリアの一覧"></ol>
+                    </section>
+
+
+                    <section class="sd-card" aria-labelledby="rail-stills">
+                        <h2 class="sd-card__h" id="rail-stills"><span>03</span>スチル</h2>
+                        <ol class="sd-stills" id="sd-stills" aria-label="撮ったスチル"></ol>
+                        <p class="sd-card__note" id="sd-stills-empty">今の画面を画像で残せます。</p>
+                    </section>
+                </aside>
+            </div>
+
+            <p class="sd-keys" aria-label="キーボード操作">
+                <span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd>歩く</span>
+                <span><kbd>ドラッグ</kbd>見回す</span>
+                <span><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd>視点</span>
+                <span><kbd>E</kbd>調べる</span>
+                <span><kbd>C</kbd>スチル</span>
+            </p>
         </section>
 
-        <div class="workspace">
-            <section class="viewport-card" aria-label="3D空間">
-                <div class="viewport-toolbar">
-                    <span id="room-label">1LDK</span>
-                    <span class="keyboard-hint">WASD／矢印で移動 · ドラッグで視点 · Escで解除</span>
-                </div>
-                <div id="space-wrap" class="viewport-wrap">
-                    <canvas id="space-canvas" aria-label="操作可能な3D空間。キーボードまたは画面上の操作を利用してください"></canvas>
-                    <p id="space-error" class="error-panel" hidden><strong>3D空間を読み込めなかった</strong><span data-error-text></span><button id="retry-button" type="button">もう一度試す</button></p>
-                    <div id="touch-controls" class="touch-controls" hidden aria-label="タッチ操作">
-                        <div class="move-pad" aria-label="移動操作">
-                            <button type="button" data-move="forward" aria-label="前へ移動">▲</button>
-                            <button type="button" data-move="left" aria-label="左へ移動">◀</button>
-                            <button type="button" data-move="back" aria-label="後ろへ移動">▼</button>
-                            <button type="button" data-move="right" aria-label="右へ移動">▶</button>
-                        </div>
-                        <button id="touch-interact" type="button">近くを調べる</button>
-                    </div>
-                </div>
-                <div class="mode-row" role="group" aria-label="視点モード">
-                    <button type="button" data-mode="orbit" aria-pressed="true">俯瞰</button>
-                    <button type="button" data-mode="walk" aria-pressed="false">歩く</button>
-                    <button type="button" data-mode="pano" aria-pressed="false">360°</button>
-                    <button type="button" id="interact">近くを調べる <kbd>E</kbd></button>
-                </div>
-            </section>
-
-            <aside class="side-panel" aria-label="空間と移動の操作">
-                <section class="control-card">
-                    <h2>空間を選ぶ</h2>
-                    <div class="space-switch" role="group" aria-label="体験する空間">
-                        <button type="button" data-space="apt" aria-pressed="true">1LDK</button>
-                        <button type="button" data-space="studio" aria-pressed="false">スタジオ</button>
-                    </div>
-                </section>
-                <section class="control-card">
-                    <h2>間取りから移動</h2>
-                    <p>行きたいエリアを選ぶと、その場所へ移動する。</p>
-                    <div id="floor-plan" class="floor-plan" role="group" aria-label="間取りエリアへの移動"></div>
-                </section>
-                <section class="control-card help-card">
-                    <h2>操作方法</h2>
-                    <ul>
-                        <li>歩行: WASD／矢印キー</li>
-                        <li>視点: 画面をドラッグ</li>
-                        <li>調べる: Eキーまたはボタン</li>
-                        <li>俯瞰: ドラッグで回転、ホイールで拡大</li>
-                        <li>360°: ドラッグで見回し、ホイールでズーム</li>
-                    </ul>
-                </section>
-            </aside>
-        </div>
-        <p class="license-note">3D空間は体験用のサンプルだ。Duckモデルの権利情報は <a href="models/ATTRIBUTION.txt">ライセンス表記</a> で確認できます。</p>
+        <section class="sd-use" aria-labelledby="use-title">
+            <h2 id="use-title" class="sd-use__h">こんな場面で使えます</h2>
+            <ol class="sd-use__grid">
+                <li><b>01</b><h3>物件・店舗の内見</h3><p>行く前に広さがわかる</p></li>
+                <li><b>02</b><h3>撮影前のロケハン</h3><p>カメラ位置と画角を決める</p></li>
+                <li><b>03</b><h3>会場・展示の案内</h3><p>レイアウトを事前に共有</p></li>
+                <li><b>04</b><h3>Webの体験ページ</h3><p>サイトに組み込める</p></li>
+            </ol>
+            <a class="btn btn--primary sd-use__cta" href="contact.html?topic=web3d"><span class="btn__dot" aria-hidden="true"></span>3D・Webを相談する</a>
+        </section>
     </main>
+
+    <footer class="sd-foot t-mono">
+        <a href="index.html">ドーガづくり</a>
+        <a href="contact.html">お問い合わせ</a>
+        <a href="models/ATTRIBUTION.txt">3Dモデルの権利表記</a>
+        <span>&copy; 2026 ドーガづくり</span>
+    </footer>
 </body>
 </html>

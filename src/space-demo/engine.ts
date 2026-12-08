@@ -3,7 +3,7 @@ import * as THREE from "three";
 
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 
-import { attachEngine, engineApi, type EngineApi } from "./api";
+import { attachEngine, engineApi, telemetry, type EngineApi } from "./api";
 
 import { buildArchitecture, type DoorHandle } from "./architecture";
 
@@ -223,8 +223,21 @@ export function createEngine(canvas: HTMLCanvasElement, wrap: HTMLElement): Engi
 
 
   let space: SpaceId = "apt";
-
   let disposed = false;
+  // Orbit view reads as a 3D tool viewport: dark ground, metric grid, distance fog.
+  const viewportBg = new THREE.Color("#0c0c0e");
+  const studioBg = new THREE.Color("#101218");
+  const viewportFog = new THREE.Fog("#0c0c0e", 17, 34);
+  const grid = new THREE.GridHelper(64, 128, "#34343c", "#1b1b20");
+  grid.position.set(4, -0.02, 3);
+  grid.visible = false;
+  for (const m of ([] as THREE.Material[]).concat(grid.material)) {
+    m.transparent = true;
+    m.opacity = 0.85;
+    m.depthWrite = false;
+  }
+  scene.add(grid);
+  const camDir = new THREE.Vector3();
 
   const store = useApt.getState();
 
@@ -1149,11 +1162,46 @@ export function createEngine(canvas: HTMLCanvasElement, wrap: HTMLElement): Engi
     else if (view === "pano") applyPanoCamera();
 
     else applyOrbitCamera(dt);
-
+    applyViewportLook();
     renderer.render(view === "pano" ? pano.panoScene : scene, camera);
+    writeTelemetry();
 
   }
 
+
+  function applyViewportLook() {
+    const orbitLook = view === "orbit";
+    grid.visible = orbitLook;
+    if (space === "studio") grid.position.set(ST.W / 2, -0.02, ST.D / 2);
+    else grid.position.set(4, -0.02, 3);
+    scene.background = orbitLook ? viewportBg : space === "studio" ? studioBg : aptLights.bg;
+    scene.fog = orbitLook ? viewportFog : null;
+  }
+
+  function writeTelemetry() {
+    camera.getWorldDirection(camDir);
+    telemetry.view = view;
+    telemetry.space = space;
+    telemetry.px = px;
+    telemetry.pz = pz;
+    telemetry.pheading = -yaw;
+    telemetry.x = camera.position.x;
+    telemetry.z = camera.position.z;
+    telemetry.y = camera.position.y;
+    telemetry.aspect = camera.aspect;
+    telemetry.heading = Math.atan2(camDir.x, -camDir.z);
+    telemetry.pitch = Math.asin(THREE.MathUtils.clamp(camDir.y, -1, 1));
+    telemetry.fov = camera.fov;
+    telemetry.frame++;
+  }
+
+  function renderNow() {
+    if (view === "walk") applyWalkCamera();
+    else if (view === "pano") applyPanoCamera();
+    else applyOrbitCamera(0);
+    applyViewportLook();
+    renderer.render(view === "pano" ? pano.panoScene : scene, camera);
+  }
 
   function onKeyDown(e: KeyboardEvent) {
 
@@ -1382,6 +1430,58 @@ export function createEngine(canvas: HTMLCanvasElement, wrap: HTMLElement): Engi
 
 
   const api: EngineApi = {
+
+    capture(type = "image/jpeg", quality = 0.9) {
+      renderNow();
+      return canvas.toDataURL(type, quality);
+    },
+
+    capturePlan() {
+      const w = canvas.width;
+      const h = canvas.height;
+      if (!w || !h) return null;
+      const roomW = space === "studio" ? ST.W : 8;
+      const roomD = space === "studio" ? ST.D : 6;
+      const pad = 0.3;
+      const fullW = roomW + pad * 2;
+      const fullD = roomD + pad * 2;
+      const aspect = w / h;
+      let halfW: number;
+      let halfH: number;
+      if (fullW / fullD > aspect) {
+        halfW = fullW / 2;
+        halfH = halfW / aspect;
+      } else {
+        halfH = fullD / 2;
+        halfW = halfH * aspect;
+      }
+      const top = new THREE.OrthographicCamera(-halfW, halfW, halfH, -halfH, 0.1, 60);
+      top.position.set(roomW / 2, 30, roomD / 2);
+      top.up.set(0, 0, -1);
+      top.lookAt(roomW / 2, 0, roomD / 2);
+      const ceiling = space === "studio" ? studioKit.ceiling : kit.ceiling;
+      const ceilingWas = ceiling?.visible ?? false;
+      const markerWas = marker.visible;
+      if (ceiling) ceiling.visible = false;
+      marker.visible = false;
+      grid.visible = false;
+      scene.background = viewportBg;
+      scene.fog = null;
+      renderer.render(scene, top);
+      const ppm = h / (halfH * 2);
+      const cw = Math.round(fullW * ppm);
+      const ch = Math.round(fullD * ppm);
+      const out = document.createElement("canvas");
+      const k = Math.min(1, 720 / cw);
+      out.width = Math.max(1, Math.round(cw * k));
+      out.height = Math.max(1, Math.round(ch * k));
+      const ctx = out.getContext("2d");
+      ctx?.drawImage(canvas, Math.round(w / 2 - cw / 2), Math.round(h / 2 - ch / 2), cw, ch, 0, 0, out.width, out.height);
+      if (ceiling) ceiling.visible = ceilingWas;
+      marker.visible = markerWas;
+      renderNow();
+      return { url: out.toDataURL("image/jpeg", 0.86), width: fullW, depth: fullD, originX: -pad, originZ: -pad };
+    },
 
     enterWalk() {
 

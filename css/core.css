@@ -248,13 +248,13 @@ body.menu-open .nav__toggle span:nth-child(2) { transform: translateY(-5px) rota
 /* Mobile full-screen menu */
 .menu {
   position: fixed; inset: 0; z-index: var(--z-menu);
-  display: none; flex-direction: column; justify-content: center; gap: 4px;
+  display: none; flex-direction: column; justify-content: safe center; gap: 4px; overflow-y: auto; overscroll-behavior: contain;
   padding: calc(var(--nav-h) + 16px) var(--gutter) 40px;
   background: var(--screen-black);
 }
 body.menu-open .menu { display: flex; }
 body.menu-open .nav { background: var(--screen-black); }
-.menu a { display: block; overflow: hidden; text-decoration: none; font-weight: 900; font-size: clamp(2rem, 9vw, 3rem); line-height: 1.25; letter-spacing: -.02em; }
+.menu a { display: block; flex: none; overflow: hidden; text-decoration: none; font-weight: 900; font-size: clamp(1.5rem, min(9vw, 6.5svh), 3rem); line-height: 1.25; letter-spacing: -.02em; }
 .menu a > span { display: inline-block; }
 .menu a small { font-family: var(--font-mono); font-weight: 400; font-size: .7rem; color: var(--dim); margin-right: 1em; letter-spacing: .1em; vertical-align: .6em; }
 .menu .menu__cta { margin-top: 24px; color: var(--tally-red); }

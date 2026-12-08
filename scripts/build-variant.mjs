@@ -87,7 +87,7 @@ for (const excludedHeroAsset of ['assets/hero/hero-motion.mp4', 'assets/hero/her
   await rm(join(dist, excludedHeroAsset), { force: true });
 }
 
-const publicPages = ['index.html', 'ai-ad-media.html'];
+const publicPages = ['index.html', 'ai-ad-media.html', 'contact.html'];
 for (const page of publicPages) {
   const output = join(dist, page);
   let html = await readFile(output, 'utf8');
@@ -118,5 +118,10 @@ for (const page of publicPages) {
   html = html.replace(/<\/head>/i, `  ${script}\n</head>`);
   await writeFile(output, html);
 }
+// robots.txt + sitemap.xml for the public pages (same URLs as the canonical links above)
+const sitemapPages = ['', ...publicPages.filter((page) => page !== 'index.html'), 'space-demo.html'];
+const today = new Date().toISOString().slice(0, 10);
+await writeFile(join(dist, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${sitemapPages.map((page) => `  <url><loc>${siteUrl}/${page}</loc><lastmod>${today}</lastmod></url>`).join('\n')}\n</urlset>\n`);
+await writeFile(join(dist, 'robots.txt'), `User-agent: *\nAllow: /\n\nSitemap: ${siteUrl}/sitemap.xml\n`);
 await writeFile(join(dist, 'variant-config.js'), `window.DOGAZUKURI_VARIANT=${JSON.stringify({ ...config, siteUrl })};\n`);
 console.log(`Built ${variantName} -> ${relative(root, dist)} (PUBLIC_SITE_URL=${siteUrl})`);
