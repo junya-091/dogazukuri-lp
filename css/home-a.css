@@ -235,6 +235,51 @@ html:not(.js) .gen__canvas { display: none; }
 .works__fly { position: fixed; z-index: 3; overflow: hidden; pointer-events: none; background: #000; }
 .works__fly img { width: 100%; height: 100%; object-fit: cover; }
 .works__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 28px; margin-top: clamp(36px, 4vw, 56px); }
+.works__award-banner {
+  margin-top: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px 20px;
+  padding: 16px 22px;
+  border: 1px solid rgba(255, 255, 255, .16);
+  background: linear-gradient(90deg, rgba(16, 22, 30, .92), rgba(28, 16, 22, .88));
+  color: var(--chalk);
+  text-decoration: none;
+  transition: border-color .22s, transform .22s;
+}
+.works__award-banner:hover, .works__award-banner:focus-visible {
+  border-color: rgba(255, 206, 128, .65);
+  transform: translateY(-2px);
+}
+.works__award-pill {
+  flex-shrink: 0;
+  font-family: var(--font-mono);
+  font-size: .66rem;
+  font-weight: 600;
+  letter-spacing: .16em;
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: rgba(255, 206, 128, .15);
+  border: 1px solid rgba(255, 206, 128, .48);
+  color: #ffd89c;
+}
+.works__award-text {
+  flex: 1;
+  min-width: 240px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.works__award-text strong { font-size: .92rem; font-weight: 700; color: var(--chalk); }
+.works__award-text small { font-size: .78rem; color: rgba(245, 245, 242, .7); line-height: 1.5; }
+.works__award-go {
+  font-size: .8rem;
+  font-weight: 700;
+  color: #ffd89c;
+  white-space: nowrap;
+}
 html:not(.js) .works__sheet { display: none; }
 
 @media (max-width: 767px) {

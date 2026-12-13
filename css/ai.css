@@ -335,6 +335,55 @@
 }
 
 /* ======================================================================
+   A3.5 CONTEST AWARDS — SousakuAI award-winning works showcase
+   ====================================================================== */
+.aw { padding: clamp(56px, 6.5vw, 96px) var(--gutter); border-top: 1px solid var(--slate-line); background: #000; }
+.aw__head { max-width: 780px; margin-bottom: clamp(24px, 3vw, 38px); display: grid; gap: 10px; }
+.aw__eyebrow { font-family: var(--font-mono); font-size: .7rem; letter-spacing: .22em; color: var(--bars-magenta); }
+.aw__h { font-size: clamp(2rem, 4.4vw, 4.4rem); }
+.aw__lead { color: rgba(245, 245, 242, .8); line-height: 1.85; font-size: .96rem; }
+.aw__grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+.aw__card {
+  border: 1px solid var(--slate-line); background: #08090f; overflow: hidden;
+  transition: transform .28s var(--ease-out), border-color .25s, box-shadow .28s;
+}
+.aw__card:hover { transform: translateY(-3px); }
+.aw__card--kei:hover { border-color: rgba(140, 228, 250, .6); box-shadow: 0 22px 54px -20px rgba(100, 200, 235, .32); }
+.aw__card--oka:hover { border-color: rgba(255, 166, 92, .6); box-shadow: 0 22px 54px -20px rgba(255, 118, 62, .32); }
+.aw__link-wrap { display: grid; grid-template-rows: auto 1fr; height: 100%; color: inherit; text-decoration: none; }
+.aw__thumb { position: relative; aspect-ratio: 16 / 9; overflow: hidden; background: #05060a; border-bottom: 1px solid var(--slate-line); }
+.aw__thumb img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform .65s var(--ease-out); }
+.aw__card:hover .aw__thumb img { transform: scale(1.04); }
+.aw__badge {
+  position: absolute; left: 12px; bottom: 12px; z-index: 2;
+  font-family: var(--font-mono); font-size: .68rem; font-weight: 600; letter-spacing: .06em;
+  padding: 5px 11px; border-radius: 999px; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+}
+.aw__card--kei .aw__badge { background: rgba(7, 16, 24, .88); border: 1px solid rgba(140, 228, 250, .55); color: #b7f0ff; }
+.aw__card--oka .aw__badge { background: rgba(34, 15, 22, .88); border: 1px solid rgba(255, 184, 112, .55); color: #ffd9a0; }
+.aw__body { padding: 20px 22px 24px; display: flex; flex-direction: column; gap: 8px; }
+.aw__meta { font-family: var(--font-mono); font-size: .66rem; letter-spacing: .12em; color: var(--dim); }
+.aw__title { font-size: 1.32rem; font-weight: 700; letter-spacing: .02em; color: var(--chalk); }
+.aw__desc { font-size: .88rem; line-height: 1.75; color: rgba(245, 245, 242, .74); flex: 1; }
+.aw__cta {
+  margin-top: 8px; align-self: flex-start; display: inline-flex; align-items: center; gap: 6px;
+  font-size: .82rem; font-weight: 700; color: var(--chalk); padding-bottom: 2px;
+  border-bottom: 1px solid rgba(255, 255, 255, .32); transition: color .2s, border-color .2s;
+}
+.aw__card:hover .aw__cta { color: #fff; border-color: var(--bars-magenta); }
+.aw__foot { margin-top: 24px; display: flex; justify-content: flex-end; }
+.aw__archive {
+  display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 20px;
+  border: 1px solid var(--slate-line); border-radius: 999px; font-size: .84rem; font-weight: 700;
+  color: var(--chalk); text-decoration: none; transition: border-color .2s, background-color .2s;
+}
+.aw__archive:hover, .aw__archive:focus-visible { border-color: var(--bars-magenta); background: rgba(255, 61, 189, .1); }
+@media (max-width: 767px) {
+  .aw__grid { grid-template-columns: 1fr; }
+  .aw__foot { justify-content: flex-start; }
+}
+
+/* ======================================================================
    A4 PUBLISHED — render queue
    ====================================================================== */
 .q { padding: clamp(64px, 7vw, 104px) var(--gutter); border-top: 1px solid var(--slate-line); }
