@@ -240,9 +240,8 @@ html:not(.js) .gen__canvas { display: none; }
 .feat__head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 24px; margin-bottom: 20px; }
 .feat__title { font-size: clamp(1.5rem, 2.4vw, 2.2rem); }
 .feat__lead { color: rgba(245, 245, 242, .8); font-size: .96rem; }
-.feat__grid { display: grid; grid-template-columns: minmax(0, 2.05fr) minmax(0, 1fr); grid-template-rows: 1fr 1fr; gap: 20px; }
+.feat__grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
 .feat__card { display: flex; flex-direction: column; color: var(--chalk); text-decoration: none; background: #141417; outline: 1px solid rgba(245, 245, 242, .12); }
-.feat__card--main { grid-row: 1 / 3; }
 .feat__card:hover, .feat__card:focus-visible { outline: 2px solid #ffce80; }
 .feat__pic { display: block; position: relative; flex: 1 1 auto; aspect-ratio: 16 / 9; overflow: hidden; }
 .feat__pic img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform .6s var(--ease-out); }
@@ -250,17 +249,12 @@ html:not(.js) .gen__canvas { display: none; }
 .feat__cap { display: grid; gap: 3px; padding: 12px 16px 14px; }
 .feat__cap small { color: #ffd89c; font-size: .76rem; line-height: 1.5; }
 .feat__cap strong { font-size: 1.05rem; line-height: 1.4; }
-.feat__card--main .feat__cap { padding: 18px 22px 20px; }
-.feat__card--main .feat__cap small { font-size: .84rem; }
-.feat__card--main .feat__cap strong { font-size: clamp(1.35rem, 2vw, 1.8rem); }
-.feat__desc { color: rgba(245, 245, 242, .8); font-size: .92rem; line-height: 1.7; }
 .feat__more { margin-top: 24px; }
 html:not(.js) .works__sheet { display: none; }
 
 @media (max-width: 767px) {
-  .feat__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: none; gap: 12px; }
-  .feat__card--main { grid-column: 1 / -1; grid-row: auto; }
-  .feat__card:not(.feat__card--main) .feat__cap { padding: 10px 12px 12px; }
+  .feat__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .feat__cap { padding: 10px 12px 12px; }
   .feat__pic { flex: none; }
   .feat__more .btn { width: 100%; }
   .works__head { grid-template-columns: 1fr; }
