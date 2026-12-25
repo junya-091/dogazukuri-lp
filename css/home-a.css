@@ -249,7 +249,7 @@ html:not(.js) .gen__canvas { display: none; }
 .feat__head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 24px; margin-bottom: 24px; }
 .feat__title { font-size: clamp(1.5rem, 2.4vw, 2.2rem); }
 .feat__lead { color: rgba(245, 245, 242, .8); font-size: .96rem; }
-.feat__grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px; }
+.feat__grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(18px, 2vw, 28px); }
 .feat__card { display: flex; flex-direction: column; color: var(--chalk); text-decoration: none; background: #141417; outline: 1px solid rgba(245, 245, 242, .12); }
 .feat__card:hover, .feat__card:focus-visible { outline: 2px solid #ffce80; }
 .feat__pic { display: block; position: relative; flex: 1 1 auto; aspect-ratio: 16 / 9; overflow: hidden; }
@@ -265,6 +265,7 @@ html:not(.js) .works__sheet { display: none; }
   .feat__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
   .feat__cap { padding: 10px 12px 12px; }
   .feat__pic { flex: none; }
+  .feat__card:first-child { grid-column: 1 / -1; }
   .cases { grid-template-columns: 1fr; gap: 0; margin-bottom: 64px; }
   .cases li + li { border-top: 1px solid var(--slate-line); }
   .case { display: grid; grid-template-columns: 116px minmax(0, 1fr); column-gap: 18px; align-items: center; padding: 18px 0; }

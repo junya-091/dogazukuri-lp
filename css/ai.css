@@ -342,7 +342,7 @@
 .aw__eyebrow { font-family: var(--font-mono); font-size: .7rem; letter-spacing: .22em; color: var(--bars-magenta); }
 .aw__h { font-size: clamp(2rem, 4.4vw, 4.4rem); }
 .aw__lead { color: rgba(245, 245, 242, .8); line-height: 1.85; font-size: .96rem; }
-.aw__grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+.aw__grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
 .aw__card {
   border: 1px solid var(--slate-line); background: #08090f; overflow: hidden;
   transition: transform .28s var(--ease-out), border-color .25s, box-shadow .28s;
@@ -360,6 +360,8 @@
   padding: 5px 11px; border-radius: 999px; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
 }
 .aw__card--kei .aw__badge { background: rgba(7, 16, 24, .88); border: 1px solid rgba(140, 228, 250, .55); color: #b7f0ff; }
+.aw__card--sei .aw__badge { background: rgba(12, 20, 40, .88); border: 1px solid rgba(190, 210, 255, .55); color: #dbe6ff; }
+.aw__card--sei:hover { border-color: rgba(170, 195, 255, .6); box-shadow: 0 22px 54px -20px rgba(120, 155, 255, .32); }
 .aw__card--oka .aw__badge { background: rgba(34, 15, 22, .88); border: 1px solid rgba(255, 184, 112, .55); color: #ffd9a0; }
 .aw__body { padding: 20px 22px 24px; display: flex; flex-direction: column; gap: 8px; }
 .aw__meta { font-family: var(--font-mono); font-size: .66rem; letter-spacing: .12em; color: var(--dim); }
