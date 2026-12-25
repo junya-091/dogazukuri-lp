@@ -32,7 +32,8 @@
   --font-mincho: "Shippori Mincho B1", "Hiragino Mincho ProN", serif;
   --font-hand: "Zen Kurenaido", var(--font-ja);
 
-  --gutter: clamp(20px, 4vw, 72px);
+  --gutter: clamp(24px, 6.5vw, 120px);
+  --nav-gutter: clamp(20px, 3.5vw, 64px);
   --nav-h: 72px;
   --hud-h: 44px;
   --radius: 2px;
@@ -84,7 +85,7 @@ body {
   font-family: var(--font-ja);
   font-size: var(--fs-body);
   font-weight: 500;
-  line-height: 1.8;
+  line-height: 1.85;
   letter-spacing: .02em;
   overflow-x: clip;
   -webkit-font-smoothing: antialiased;
@@ -179,13 +180,13 @@ main { display: block; }
 .sec {
   position: relative;
   z-index: var(--z-section);
-  padding: clamp(80px, 12vw, 180px) var(--gutter);
+  padding: clamp(96px, 13vw, 200px) var(--gutter);
   background: var(--bg);
   color: var(--fg);
 }
 .sec--light { --bg: var(--lightbox); --fg: var(--ink); --line: #cfd0cc; --dim: #5d5d64; }
 .sec--slate { --bg: var(--slate); }
-.sec__head { display: grid; gap: 1.2rem; margin-bottom: clamp(32px, 5vw, 72px); max-width: 1600px; }
+.sec__head { display: grid; gap: 1.5rem; margin-bottom: clamp(44px, 6vw, 88px); max-width: 1600px; }
 .sec__label { /* functional slate tag: "SEC 04 制作実績" — Martian Mono, accent tick */
   display: inline-flex; align-items: center; gap: .7em;
   font-family: var(--font-mono); font-size: var(--fs-hud); letter-spacing: .12em; color: var(--dim);
@@ -210,7 +211,7 @@ main { display: block; }
   position: fixed; inset: 0 0 auto 0; z-index: var(--z-nav);
   height: var(--nav-h);
   display: flex; align-items: center; justify-content: space-between; gap: 24px;
-  padding: 0 var(--gutter);
+  padding: 0 var(--nav-gutter);
   color: var(--chalk);
   transition: height .45s var(--ease-cut), background-color .3s;
 }
@@ -313,7 +314,7 @@ body.menu-open .nav { background: var(--screen-black); }
 }
 .js .hud { display: grid; }
 .hud.is-hidden { transform: translateY(100%); }
-.hud__tc { display: flex; align-items: center; gap: 10px; padding: 0 16px 0 var(--gutter); border-right: 1px solid var(--slate-line); letter-spacing: .06em; font-weight: 600; }
+.hud__tc { display: flex; align-items: center; gap: 10px; padding: 0 16px 0 var(--nav-gutter); border-right: 1px solid var(--slate-line); letter-spacing: .06em; font-weight: 600; }
 .hud__tc::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--tally-red); box-shadow: 0 0 8px var(--tally-red); }
 .hud__track { position: relative; margin: 0 2px; overflow: hidden; }
 .hud__clips { position: absolute; inset: 9px 0 9px 0; }
@@ -339,7 +340,7 @@ body.menu-open .nav { background: var(--screen-black); }
   transform: translateX(var(--x, 0px)); pointer-events: none; will-change: transform;
 }
 .hud__head::before { content: ""; position: absolute; top: 0; left: -5px; border: 5px solid transparent; border-top: 6px solid var(--tally-red); border-bottom: 0; }
-.hud__name { display: flex; align-items: center; gap: 12px; padding: 0 var(--gutter) 0 16px; border-left: 1px solid var(--slate-line); min-width: 210px; justify-content: flex-end; }
+.hud__name { display: flex; align-items: center; gap: 12px; padding: 0 var(--nav-gutter) 0 16px; border-left: 1px solid var(--slate-line); min-width: 210px; justify-content: flex-end; }
 .hud__name b { font-family: var(--font-ja); font-weight: 700; font-size: .72rem; letter-spacing: .04em; }
 .hud__name i { font-style: normal; color: var(--dim); }
 @media (min-width: 768px) {

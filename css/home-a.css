@@ -70,8 +70,8 @@
 /* ---------- SEC 03 #reason — whip-pan ---------- */
 .sec-reason { padding: 0; background: #000; }
 .reason__head {
-  padding: clamp(96px, 12vw, 180px) var(--gutter) clamp(40px, 5vw, 72px); margin: 0; max-width: none;
-  grid-template-columns: minmax(0, 1fr); gap: 20px;
+  padding: clamp(112px, 13vw, 200px) var(--gutter) clamp(48px, 6vw, 84px); margin: 0; max-width: none;
+  grid-template-columns: minmax(0, 1fr); gap: 24px;
 }
 .reason__title { font-size: clamp(2.6rem, 11vw, 11rem); line-height: .95; letter-spacing: -.05em; white-space: nowrap; }
 .reason__head .sec__lead { justify-self: end; max-width: 30em; }
@@ -236,11 +236,11 @@ html:not(.js) .gen__canvas { display: none; }
 .works__fly img { width: 100%; height: 100%; object-fit: cover; }
 .works__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 28px; margin-top: clamp(36px, 4vw, 56px); }
 /* AI works / awards block at the head of the works section */
-.feat { margin-bottom: clamp(48px, 5vw, 76px); }
-.feat__head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 24px; margin-bottom: 20px; }
+.feat { margin-bottom: clamp(64px, 7vw, 104px); }
+.feat__head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 24px; margin-bottom: 24px; }
 .feat__title { font-size: clamp(1.5rem, 2.4vw, 2.2rem); }
 .feat__lead { color: rgba(245, 245, 242, .8); font-size: .96rem; }
-.feat__grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+.feat__grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px; }
 .feat__card { display: flex; flex-direction: column; color: var(--chalk); text-decoration: none; background: #141417; outline: 1px solid rgba(245, 245, 242, .12); }
 .feat__card:hover, .feat__card:focus-visible { outline: 2px solid #ffce80; }
 .feat__pic { display: block; position: relative; flex: 1 1 auto; aspect-ratio: 16 / 9; overflow: hidden; }
@@ -281,8 +281,8 @@ html:not(.js) .works__sheet { display: none; }
 .problems__title { font-size: clamp(2.4rem, 6vw, 6.2rem); line-height: 1.05; letter-spacing: -.045em; padding-left: 6.2rem; margin-bottom: clamp(36px, 5vw, 72px); }
 .problems__script { display: grid; }
 .problems__scene {
-  position: relative; display: grid; grid-template-columns: 6.2rem minmax(0, 1.25fr) minmax(0, 1fr); gap: 0 clamp(28px, 4vw, 80px);
-  padding: clamp(36px, 4.4vw, 64px) 0; border-top: 1px solid #cfd0cc;
+  position: relative; display: grid; grid-template-columns: 6.2rem minmax(0, 1.25fr) minmax(0, 1fr); gap: 0 clamp(32px, 4.5vw, 88px);
+  padding: clamp(44px, 5.2vw, 76px) 0; border-top: 1px solid #cfd0cc;
 }
 .problems__scene:last-child { border-bottom: 1px solid #cfd0cc; }
 .problems__sn { font-family: var(--font-mono); font-weight: 600; font-size: .8rem; letter-spacing: .06em; padding-top: .6em; }
