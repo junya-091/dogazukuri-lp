@@ -195,13 +195,6 @@ export const workItems = [
         aspect: 'wide'
     },
     {
-        title: '社員インタビュー',
-        image: 'assets/works/work-wide-09.jpg',
-        url: 'https://youtu.be/wAwtVObvZ8I?si=1MXSywrGWUAQjsYR',
-        category: 'recruit',
-        aspect: 'wide'
-    },
-    {
         title: '商品PV',
         image: 'assets/works/work-wide-10.jpg',
         url: 'https://youtu.be/3S0DLx4xRoA',
