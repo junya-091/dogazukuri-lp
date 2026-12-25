@@ -6,7 +6,7 @@
    Click a tile, press 1–6 while the section is on screen, or let AUTO run.
    Reduced motion / no JS: the static 3×2 multiview with every text visible.
    ========================================================================== */
-import { qs, qsa, clamp } from '../core.js';
+import { qs, qsa, clamp, playVideo, pauseVideo } from '../core.js';
 
 const AUTO_MS = 5200;
 const WIPE_S = 0.62;
@@ -155,8 +155,7 @@ export function init(ctx) {
   };
   const playLayer = (i) => {
     layers.forEach((l, k) => qsa('video', l).forEach((v) => {
-      if (k === i && inView) { if (!v.src && v.dataset.src) v.src = v.dataset.src; v.play().catch(() => {}); }
-      else v.pause();
+      if (k === i && inView) playVideo(v); else pauseVideo(v);
     }));
   };
 

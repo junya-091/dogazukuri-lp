@@ -5,7 +5,7 @@
    on screen, links to it and jumps between works. Scrolling away drops the
    picture into its clip on the timeline HUD. (owner: F)
    ========================================================================== */
-import { timecode, clamp, lerp, qs, qsa } from '../core.js';
+import { timecode, clamp, lerp, qs, qsa, videoFile } from '../core.js';
 import { reelShots, reelDuration } from '../data/reel.js';
 
 const FPS = 30;
@@ -141,9 +141,11 @@ export async function init(ctx) {
   let wanted = !reduced && !(navigator.connection && navigator.connection.saveData); // user can still press play
   let visible = true, loaded = false;
   const source = pickSource(set);
-  const load = async () => { if (loaded) return; loaded = true; video.src = await source; };
+  let file = null;
+  const load = () => (file ||= source.then(videoFile).then((src) => { video.src = src; loaded = true; }));
+  const on = () => wanted && visible && !document.hidden;
   const sync = async () => {
-    if (wanted && visible && !document.hidden) { await load(); video.play().catch(() => {}); } else if (loaded) video.pause();
+    if (on()) { await load(); if (on()) video.play().catch(() => {}); } else if (loaded) video.pause();
   };
   const bar = shotBar(section, {
     onJump: async (i) => { await load(); video.currentTime = reelShots[i].start + 0.02; bar.set(reelShots[i].start + 0.02); kick = 1; dirty = true; section.classList.add('is-playing'); },

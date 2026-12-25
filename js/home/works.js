@@ -10,7 +10,7 @@
    priority order, 9:16 and 16:9 frames are interleaved so the vertical work is
    visible in the first rows.
    ========================================================================== */
-import { qs, qsa } from '../core.js';
+import { qs, qsa, playVideo, pauseVideo } from '../core.js';
 import { filteredWorks, categoriesFor, categoryLabels, hasVideoUrl, initialVisibleCount, loadMoreStep, worksListUrl } from '../data/works.js';
 
 const thumb = (item, size) => item.image.replace(/^assets\/works\//, 'assets/works/thumb/').replace(/\.(jpe?g|png)$/i, `-${size}.webp`);
@@ -111,14 +111,15 @@ export function init(ctx) {
       on = true;
       if (!v) {
         v = document.createElement('video');
-        Object.assign(v, { muted: true, loop: true, playsInline: true, preload: 'auto', src: `assets/works/preview/${id}.mp4` });
+        Object.assign(v, { muted: true, loop: true, playsInline: true, preload: 'auto' });
+        v.dataset.src = `assets/works/preview/${id}.mp4`;
         v.className = 'works__clip'; v.setAttribute('aria-hidden', 'true'); v.tabIndex = -1;
         v.addEventListener('playing', () => { if (on) v.classList.add('is-on'); });
         host.appendChild(v);
       }
-      v.play().catch(() => {});
+      playVideo(v);
     };
-    const stop = () => { on = false; if (v) { v.classList.remove('is-on'); v.pause(); } };
+    const stop = () => { on = false; if (v) { v.classList.remove('is-on'); pauseVideo(v); } };
     if (centred) { card.addEventListener('dz:play', play); card.addEventListener('dz:stop', stop); centred.observe(card); return; }
     card.addEventListener('pointerenter', play); card.addEventListener('pointerleave', stop);
     card.addEventListener('focus', play); card.addEventListener('blur', stop);

@@ -98,9 +98,32 @@ export function cutOut(lines, { frames = 2, stagger = 0.03, to = -105 } = {}) {
   return gsap.to(inner, { y: 0, yPercent: to, duration: frames / FPS, ease: `steps(${frames})`, stagger, overwrite: true });
 }
 
-/** Lazy-load <img data-src> / <video data-src> inside root when near viewport. */
+/* The host answers byte-range requests with the whole file, which breaks seeking and stops
+   Safari from playing at all. So each clip is fetched whole once and played from memory. */
+const files = new Map();
+export function videoFile(url) {
+  if (!files.has(url)) {
+    files.set(url, fetch(url).then((r) => (r.ok ? r.blob() : Promise.reject(new Error(String(r.status)))))
+      .then((b) => URL.createObjectURL(b)).catch(() => { files.delete(url); return url; }));
+  }
+  return files.get(url);
+}
+/** Play / pause a <video data-src> or <video src>; the file is fetched on first play. */
+export async function playVideo(v) {
+  v.dzWant = true;
+  if (!v.dzReady) {
+    if (v.dzLoading) return;
+    v.dzLoading = true;
+    v.src = await videoFile(v.dataset.src || v.getAttribute('src'));
+    v.dzReady = true; v.dzLoading = false;
+  }
+  if (v.dzWant) v.play().catch(() => {});
+}
+export function pauseVideo(v) { v.dzWant = false; if (v.dzReady) v.pause(); }
+
+/** Lazy-load <img data-src> inside root when near viewport. */
 export function lazyMedia(scope = doc, rootMargin = '600px 0px') {
-  const els = qsa('img[data-src], video[data-src], source[data-srcset]', scope);
+  const els = qsa('img[data-src], source[data-srcset]', scope);
   const io = new IntersectionObserver((es) => {
     es.forEach((e) => {
       if (!e.isIntersecting) return;
@@ -118,8 +141,7 @@ export function autoplayWhenVisible(video, { threshold = 0.25 } = {}) {
   video.muted = true; video.playsInline = true;
   if (reduced) return null;
   const io = new IntersectionObserver(([e]) => {
-    if (e.isIntersecting) { if (!video.src && video.dataset.src) video.src = video.dataset.src; video.play().catch(() => {}); }
-    else video.pause();
+    if (e.isIntersecting) playVideo(video); else pauseVideo(video);
   }, { threshold });
   io.observe(video);
   return io;

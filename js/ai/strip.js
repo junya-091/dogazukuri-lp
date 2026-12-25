@@ -5,7 +5,7 @@
    centred card plays (muted, only while the section is on screen).
    Click a side card → it glides to centre; click the centre card → play/pause.
    ========================================================================== */
-import { qs, qsa, clamp, lerp } from '../core.js';
+import { qs, qsa, clamp, lerp, playVideo, pauseVideo } from '../core.js';
 
 export function init(ctx) {
   const sec = qs('.strip');
@@ -41,7 +41,7 @@ export function init(ctx) {
   const userPaused = new Set();
   const toggle = (i) => {
     const vd = videos[i];
-    if (vd.paused) { userPaused.delete(i); vd.play().catch(() => {}); } else { userPaused.add(i); vd.pause(); }
+    if (vd.paused) { userPaused.delete(i); playVideo(vd); } else { userPaused.add(i); pauseVideo(vd); }
   };
 
   if (ctx.reduced) {
@@ -87,7 +87,7 @@ export function init(ctx) {
   const syncPlayback = () => {
     videos.forEach((vd, k) => {
       const want = S.inView && k === S.active && !userPaused.has(k);
-      if (want) { if (vd.paused) vd.play().catch(() => {}); } else if (!vd.paused) vd.pause();
+      if (want) { if (vd.paused) playVideo(vd); } else if (vd.dzWant || !vd.paused) pauseVideo(vd);
     });
   };
   videos.forEach((vd, i) => {
