@@ -242,6 +242,7 @@
 .pr__banner { display: flex; flex-wrap: wrap; align-items: center; gap: 10px clamp(18px, 3vw, 44px); margin: 0 calc(-1 * var(--gutter)); padding: clamp(18px, 2.4vw, 28px) var(--gutter); background: var(--ink); color: var(--chalk); font-size: 1rem; line-height: 1.8; }
 .pr__banner strong { flex: none; }
 .pr__zero { display: inline-block; padding: .06em .32em .1em; background: var(--bars-yellow); color: var(--ink); font-weight: 900; font-size: clamp(1.7rem, 3.2vw, 2.9rem); line-height: 1.1; letter-spacing: -.02em; }
+.pr__perk { display: inline-block; padding: .24em .68em .28em; background: var(--bars-yellow); color: var(--ink); font-weight: 900; font-size: clamp(.95rem, 1.3vw, 1.15rem); line-height: 1.2; letter-spacing: .04em; }
 .pr__banner-text { flex: 1 1 26em; }
 .pr__common { margin-top: 18px; padding-left: 14px; border-left: 4px solid var(--ink); font-weight: 700; font-size: 1rem; line-height: 1.7; }
 
@@ -297,7 +298,11 @@
 .pr__price { margin-top: 14px; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
 .pr__num { font-size: clamp(3.2rem, 4.9vw, 5.2rem); line-height: .86; letter-spacing: -.01em; color: var(--ink); }
 .pr__per { font-weight: 700; font-size: .95rem; white-space: nowrap; }
-.pr__lead { margin-top: 16px; font-size: .98rem; line-height: 1.85; }
+.pr__unit { margin-top: 8px; display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; font-size: .88rem; line-height: 1.5; color: #3d3d43; }
+.pr__unit strong { font-family: var(--font-display); font-size: 1.08rem; font-weight: 800; color: var(--ink); letter-spacing: -.01em; }
+.pr__unit--best strong { padding: 0 .3em; background: var(--bars-yellow); }
+.pr__tax { font-size: .78rem; color: #5d5d64; white-space: nowrap; }
+.pr__lead { margin-top: 14px; font-size: .98rem; line-height: 1.85; }
 .pr__list { margin: 16px 0 24px; display: grid; gap: 6px; font-weight: 700; font-size: .95rem; line-height: 1.6; }
 .sec-pricing ul.dots li::before { background: var(--ink); width: 6px; height: 6px; top: .65em; }
 .pr__cta { margin-top: auto; align-self: flex-start; white-space: normal; text-align: center; }
