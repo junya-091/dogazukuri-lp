@@ -262,13 +262,11 @@ export function init(ctx) {
     return () => { ScrollTrigger.removeEventListener('refreshInit', fit); root.style.removeProperty('--fit'); root.classList.remove('is-pinned'); stc.kill(); };
   });
   mm.add('(max-width: 1023px), (max-height: 679px)', () => {
+    // the editor is sticky here (css): it builds up as the steps scroll past beneath it
     tl.progress(0);
-    let played = false;
-    const io = new IntersectionObserver(([e]) => {
-      if (e.isIntersecting && !played) { played = true; ctx.ready.then(() => tl.timeScale(0.9).play(0)); }
-    }, { threshold: 0.35 });
-    io.observe(nle);
-    return () => io.disconnect();
+    const list = qs('.pf__steps', root);
+    const stc = ScrollTrigger.create({ trigger: list, start: 'top 92%', end: 'bottom 88%', scrub: 0.5, animation: tl, invalidateOnRefresh: true });
+    return () => stc.kill();
   });
   void phaseEnds; void clamp;
 }

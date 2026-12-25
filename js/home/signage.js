@@ -79,7 +79,7 @@ export function init(ctx) {
     const pins = document.createElement('div');
     pins.className = 'sg__pins';
     pins.setAttribute('aria-hidden', 'true');
-    pins.innerHTML = [1, 2, 3, 4].map((n) => `<span class="sg__pin"><b>TRK ${String(n).padStart(2, '0')}</b></span>`).join('');
+    pins.innerHTML = [1, 2, 3, 4].map((n) => `<span class="sg__pin"></span>`).join('');
     photo.append(glow, screen, pins);
     return { fig, quad, photo, img, screen, glow, media, W0, H0, pinEls: qsa('.sg__pin', pins), lock: reduced ? 1 : 0, s: 1, ox: 0, oy: 0 };
   });

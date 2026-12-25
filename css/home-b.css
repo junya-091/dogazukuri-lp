@@ -562,7 +562,6 @@
 .ct__tone span { padding: 4px 8px; background: #000; }
 .ct__tone .ct__tc { margin-left: auto; }
 .ct__panel { position: relative; width: min(100%, 1040px); padding: clamp(36px, 5vw, 76px) clamp(28px, 5vw, 80px); background: #000; color: #fff; box-shadow: 0 0 0 1px rgba(255,255,255,.14), 0 30px 80px rgba(0,0,0,.6); }
-.ct__panel::before { content: "TITLE SAFE"; position: absolute; right: 14px; top: 10px; font-family: var(--font-mono); font-size: .55rem; letter-spacing: .16em; color: #6f6f78; }
 .ct__panel h2 { font-size: clamp(2.1rem, 5.2vw, 5.2rem); line-height: 1.08; letter-spacing: -.04em; }
 .ct__lead { margin-top: 20px; color: rgba(255,255,255,.9); }
 .ct__actions { margin-top: clamp(26px, 3.4vw, 40px); display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
@@ -587,7 +586,6 @@
 @media (max-width: 767px) {
   .sec-contact { min-height: 0; padding-block: 116px 120px; }
   .bars { grid-template-rows: 60fr 8fr 32fr; }
-  .ct__tone span:nth-child(2) { display: none; }
   .ct__panel h2 { font-size: clamp(1.9rem, 8.4vw, 2.6rem); }
   .ct__actions .btn { flex: 1 1 100%; }
 }
@@ -620,4 +618,31 @@
 }
 
 /* the monitor speaks through the picture: no source name / timecode printed over faces */
-.sw__osd .sw__src, .sw__osd .sw__tc, .sw__status { display: none; }
+.sw__osd .sw__src, .sw__osd .sw__tc, .sw__status, .sw__bus, .sw__tbar, .sw__hint, .sw [data-sw-cut] { display: none; }
+.sw__btn, .sw__tally, .sw__osd .sw__badge, .sw__tag, .sw__osd .sw__lt small { font-family: var(--font-ja); font-weight: 700; letter-spacing: .02em; }
+.sw__btn { font-size: .82rem; min-height: 44px; }
+.sw__tally { font-size: .7rem; }
+.sw__pick { font-size: .95rem; }
+.sw__copy { min-height: 0; }
+.sw__copy .sw__name { font-size: clamp(1.9rem, 3.3vw, 3.4rem); }
+.sw__copy .sw__text { font-size: 1.1rem; }
+/* FAQ: plain list */
+.srt.is-built .srt__cue summary { grid-template-columns: 34px minmax(0, 1fr) 24px; }
+.srt__tcs, .srt__cue > p::before { display: none; }
+.srt.is-built .srt__cue > p { padding-left: calc(22px + 34px + 16px); }
+/* profile */
+.pfl__h { font-size: clamp(1.7rem, 2.7vw, 2.8rem); line-height: 1.35; margin-bottom: 18px; }
+/* phones and tablets: the editor stays in view while its six steps are read */
+@media (max-width: 1023px) {
+  .pf .nle { position: sticky; top: 60px; z-index: 2; overflow: clip; }
+  .pf__steps { padding-bottom: 12vh; }
+  .pf__step { padding: 22px 0; }
+}
+@media (max-width: 767px) {
+  .srt.is-built .srt__cue > p { padding-left: 22px; }
+  .nle__view { aspect-ratio: 3 / 4; }
+  .nle__tracks { grid-auto-rows: 24px; }
+  .nle__exp { display: none; }
+  .sw__pick { font-size: .73rem; line-height: 1.5; gap: 4px; }
+  .sw__pick .nb { white-space: normal; }
+}

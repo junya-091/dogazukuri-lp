@@ -1,19 +1,19 @@
 /* js/data/reel.js — トップのショーリールの場面表。scripts/build-reel.py が出す shots.json と同じ内容。 */
 export const reelShots = [
  {
-  "id": "ai-okashina-tomodachi",
-  "title": "おかしなともだち",
-  "kind": "AIアニメ・優秀賞",
-  "url": "https://youtu.be/dXMUJbRWLv0",
-  "start": 0.0,
-  "end": 2.0667
- },
- {
   "id": "kameda-recruit",
   "title": "株式会社亀田",
   "kind": "採用・求人",
   "url": "https://www.tiktok.com/@kameda_7777",
-  "start": 2.0667,
+  "start": 0.0,
+  "end": 1.7
+ },
+ {
+  "id": "ai-okashina-tomodachi",
+  "title": "おかしなともだち",
+  "kind": "AIアニメ・優秀賞",
+  "url": "https://youtu.be/dXMUJbRWLv0",
+  "start": 1.7,
   "end": 3.7667
  },
  {

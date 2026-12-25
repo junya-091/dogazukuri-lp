@@ -505,7 +505,7 @@ export const filteredWorks = function (activeFilter = 'all') {
 };
 
 /** Initial number of cards and "もっと見る" increment used by the old grid. */
-export const initialVisibleCount = 24;
+export const initialVisibleCount = 15;
 export const loadMoreStep = 16;
 
 /** Image sources for an item: { webp, fallback, width, height } (webp is null when item.webp === false). */

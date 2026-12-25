@@ -25,10 +25,10 @@ FPS = 30
 # wide: (素材, 開始秒, コマ数, 拡大, PCの横位置0-1, スマホの横位置0-1)
 # tall: (素材, コマ数, [左・中・右の開始秒], スマホで使う開始秒)
 SHOTS = [
-    dict(id='ai-okashina-tomodachi', title='おかしなともだち', kind='AIアニメ・優秀賞', url='https://youtu.be/dXMUJbRWLv0',
-         cuts=[('wide', 'oka', 12.8, 34, 1.34, 0.0, .5), ('wide', 'oka', 105.85, 28, 1.34, 0.0, .5)]),
     dict(id='kameda-recruit', title='株式会社亀田', kind='採用・求人', url='https://www.tiktok.com/@kameda_7777',
          cuts=[('tall', 'khp', 51, [2.32, 9.05, 4.5], 9.05)]),
+    dict(id='ai-okashina-tomodachi', title='おかしなともだち', kind='AIアニメ・優秀賞', url='https://youtu.be/dXMUJbRWLv0',
+         cuts=[('wide', 'oka', 12.8, 34, 1.34, 0.0, .5), ('wide', 'oka', 105.85, 28, 1.34, 0.0, .5)]),
     dict(id='fluorescent-noise', title='蛍光灯ノイズ', kind='AI映像・特別賞', url='https://youtu.be/IrjjmpI-zqk',
          cuts=[('wide', 'noise', 5.52, 26, 1.12, 0.0, .3), ('wide', 'noise', 0.1, 24, 1.1, 0.0, .45)]),
     dict(id='kameda-tips', title='掃除の豆知識（株式会社亀田）', kind='企業アカウント運用', url='https://www.tiktok.com/@kameda_7777',

@@ -226,7 +226,7 @@ function setupCursor() {
 
 /* ---------- Preloader: film leader ---------- */
 const loads = [];
-/** Register a promise the film leader should wait for (max 1.5s total). Call during init. */
+/** Register a promise the film leader should wait for (max 1s total). Call during init. */
 export function registerLoad(p) { loads.push(Promise.resolve(p).catch(() => {})); }
 let resolveReady;
 export const ready = new Promise((r) => { resolveReady = r; });
@@ -247,7 +247,7 @@ function runLeader() {
   const sweep = qs('.leader__sweep', el);
   const pct = qs('[data-leader-pct]', el);
   const t0 = performance.now();
-  const MAX = 1500, MIN = 1050;
+  const MAX = 1000, MIN = 800;
   let done = 0, finished = false, raf = 0;
   const waitFor = () => {
     const total = loads.length + 1;
@@ -291,6 +291,7 @@ function runLeader() {
     raf = requestAnimationFrame(tick);
   };
   raf = requestAnimationFrame(tick);
+  setTimeout(finish, MAX + 600); // even if animation frames are starved
   const skip = () => finish();
   el.addEventListener('click', skip, { once: true });
   W.addEventListener('keydown', skip, { once: true });
@@ -413,7 +414,7 @@ function setupNav() {
 
   // sticky CTA on mobile: hidden while hero or #works are on screen
   const sticky = qs('.sticky-cta');
-  const hideFor = qsa('#top, #works, #contact, #footer');
+  const hideFor = qsa('#top, #works, #pricing, #contact, #footer');
   if (sticky && hideFor.length) {
     const vis = new Set();
     const io = new IntersectionObserver((es) => {
@@ -472,7 +473,7 @@ function buildModal() {
   el.innerHTML = '<div class="vmodal__backdrop" data-close></div>' +
     '<div class="vmodal__bar vmodal__bar--top" aria-hidden="true"></div><div class="vmodal__bar vmodal__bar--bottom" aria-hidden="true"></div>' +
     '<p class="vmodal__title" id="vmodalTitle"></p>' +
-    '<button type="button" class="vmodal__close" data-close>CLOSE ✕</button>' +
+    '<button type="button" class="vmodal__close" data-close>閉じる ✕</button>' +
     '<div class="vmodal__stage" data-close><div class="vmodal__frame"></div></div>' +
     '<a class="vmodal__external" target="_blank" rel="noopener">YouTubeで開く</a>';
   doc.body.appendChild(el);

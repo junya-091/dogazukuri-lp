@@ -135,7 +135,7 @@ export async function init(ctx) {
   const tcEl = qs('[data-hero-tc]', section);
   const telops = qsa('[data-telop]', section);
   const mobile = window.matchMedia('(max-width: 767px)').matches; // no pin, no WebGL
-  const set = window.matchMedia('(max-width: 599px)').matches ? 'm' : 'd';
+  const set = window.matchMedia('(max-width: 599px), (max-aspect-ratio: 1/1)').matches ? 'm' : 'd';
 
   /* ---- video ---- */
   let wanted = !reduced && !(navigator.connection && navigator.connection.saveData); // user can still press play
@@ -158,7 +158,8 @@ export async function init(ctx) {
 
   /* ---- picture ---- */
   let r = null, W = 0, H = 0, dirty = true, fresh = false, kick = 0;
-  const focus = [0.7, 0.5], mouse = [0.7, 0.4], vel = [0, 0];
+  const focus = [0.7, 0.5]; // narrow windows keep the first upright clip whole, clear of the headline
+  const mouse = [0.7, 0.4], vel = [0, 0];
   let lastPX = null, lastPY = null, scrollVel = 0, amt = 1;
   if (!mobile && !reduced) {
     try { r = createGL(canvas); } catch (e) { console.warn('[hero] WebGL unavailable, showing the plain video', e.message); }
@@ -168,6 +169,7 @@ export async function init(ctx) {
       const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
       W = canvas.width = Math.max(2, Math.round(frameEl.offsetWidth * dpr));
       H = canvas.height = Math.max(2, Math.round(frameEl.offsetHeight * dpr));
+      focus[0] = W / H >= 1.55 ? 0.7 : 0.14;
       dirty = true;
     };
     size();
@@ -195,7 +197,7 @@ export async function init(ctx) {
     if (!newFrame && !dirty && !moving) return;
     if (newFrame || dirty) r.upload(video);
     fresh = dirty = false;
-    r.draw({ w: W, h: H, img: SIZE.d, focus, mouse, vel, time: t / 1000, amt, scrollVel, kick });
+    r.draw({ w: W, h: H, img: SIZE[set], focus, mouse, vel, time: t / 1000, amt, scrollVel, kick });
     section.classList.add('has-gl');
   });
 
@@ -208,7 +210,7 @@ export async function init(ctx) {
 
   /* ---- desktop / tablet: the picture leaves for its clip on the timeline ---- */
   const HOLD = 0.04;
-  const chrome = qsa('.hero__vf, .reel', section);
+  const chrome = qsa('.reel', section);
   const scrim = qs('.hero__scrim', section);
   let out = false, landing = null;
   const geo = () => {
@@ -227,7 +229,7 @@ export async function init(ctx) {
       x = lerp(0, x1, t); y = lerp(0, y1, t); sx = sy = lerp(1, w1 / vw, t);
     } else if (p >= 0.62) { // then drops and squashes into the clip
       const q = (p - 0.62) / 0.38; // down onto the timeline first, then along it: never across the buttons
-      const t = ease(clamp(q / 0.6, 0, 1)), u = ease(clamp((q - 0.5) / 0.5, 0, 1));
+      const t = ease(clamp(q / 0.8, 0, 1)), u = ease(clamp((q - 0.55) / 0.45, 0, 1));
       x = lerp(x1, tr.left, u); y = lerp(y1, tr.top, t);
       sx = lerp(w1 / vw, tr.width / vw, t); sy = lerp(h1 / vh, tr.height / vh, t);
     }
@@ -241,7 +243,7 @@ export async function init(ctx) {
   ScrollTrigger.create({
     trigger: section,
     start: 'top top',
-    end: () => `+=${Math.round(window.innerHeight * 0.95)}`,
+    end: () => `+=${Math.round(window.innerHeight * 0.6)}`,
     pin: true, pinSpacing: true, anticipatePin: 1, invalidateOnRefresh: true,
     onRefresh: () => { landing = null; },
     onUpdate: ({ progress: p }) => {

@@ -31,14 +31,14 @@ export function init(ctx) {
   section.classList.add('is-window');
 
   /* ---------- the wall ---------- */
-  const items = visibleWorkItems().filter((i) => i.image);
+  const items = visibleWorkItems().filter((i) => i.image); // only works the variant allows on the site
   const wides = items.filter((i) => i.aspect !== 'short');
   const shorts = items.filter((i) => i.aspect === 'short');
   const pics = new Map(); // item.id -> HTMLImageElement (ready)
   let loading = false;
   const loadPics = () => {
     if (loading) return; loading = true;
-    [...wides.slice(0, 18), ...shorts.slice(0, 18)].forEach((it) => {
+    [...wides, ...shorts].forEach((it) => {
       const im = new Image();
       im.decoding = 'async';
       im.onload = () => { pics.set(it.id, im); dirty = true; if (reduced) draw(0); };
@@ -48,10 +48,10 @@ export function init(ctx) {
   };
   // rows: wide strip / short strip alternating, opposite directions
   const rowsDef = [
-    { list: wides.slice(0, 9), short: false, k: 0.2, v: -34 },
-    { list: shorts.slice(0, 9), short: true, k: 0.3, v: 24 },
-    { list: wides.slice(9, 18).length ? wides.slice(9, 18) : wides.slice(0, 9).reverse(), short: false, k: 0.2, v: -46 },
-    { list: shorts.slice(9, 18).length ? shorts.slice(9, 18) : shorts.slice(0, 9).reverse(), short: true, k: 0.3, v: 30 }
+    { list: wides.filter((_, i) => i % 2 === 0), short: false, k: 0.2, v: -34 },
+    { list: shorts, short: true, k: 0.3, v: 24 },
+    { list: wides.filter((_, i) => i % 2 === 1), short: false, k: 0.2, v: -46 },
+    { list: shorts.slice(6).concat(shorts.slice(0, 6)), short: true, k: 0.3, v: 30 }
   ].filter((r) => r.list.length);
   const offs = rowsDef.map(() => Math.random() * 400);
 

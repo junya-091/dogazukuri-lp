@@ -14,6 +14,8 @@ import { qs, qsa } from '../core.js';
 import { filteredWorks, categoriesFor, categoryLabels, hasVideoUrl, initialVisibleCount, loadMoreStep, worksListUrl } from '../data/works.js';
 
 const thumb = (item, size) => item.image.replace(/^assets\/works\//, 'assets/works/thumb/').replace(/\.(jpe?g|png)$/i, `-${size}.webp`);
+/** Self-initiated pieces are labelled as such, never mixed up with client work. */
+const OWN = /^(ai-|wide-01$|wide-08$|short-05$)/;
 /** Works with a short silent cut in assets/works/preview (scripts/build-previews.sh). */
 const PREVIEWS = new Set(['ai-okashina-tomodachi', 'ai-laundromat', 'ai-monday-dance', 'ai-wan3-battle', 'ai-contact-error', 'ai-whiteboard', 'ai-beat-delivery', 'ai-sibling-vlog', 'ai-kidoku', 'ai-kannai', 'wide-01', 'fluorescent-noise']);
 const AR = { wide: 16 / 9, short: 9 / 16 };
@@ -87,7 +89,7 @@ export function init(ctx) {
       ` width="${item.aspect === 'short' ? 450 : 800}" height="${item.aspect === 'short' ? 800 : 450}"` +
       ` src="${thumb(item, 'm')}" srcset="${thumb(item, 's')} ${item.aspect === 'short' ? 270 : 480}w, ${thumb(item, 'm')} ${item.aspect === 'short' ? 450 : 800}w" sizes="${sizes}"></span>` +
       `<span class="works__shine" aria-hidden="true"></span></span>` +
-      `<span class="works__cap"><span class="works__edge" aria-hidden="true"><b data-edge></b><i>${item.aspect === 'short' ? '9:16' : '16:9'}</i><i>${plat}</i></span>` +
+      `<span class="works__cap"><span class="works__edge" aria-hidden="true"><b>${OWN.test(item.id) ? '自主制作' : categoryLabels[categoriesFor(item)[0]] || ''}</b><i>${plat}</i></span>` +
       `<h3 class="works__name"></h3><span class="sr-only"></span></span>`;
     qs('.works__name', a).textContent = item.title.replace(/[\p{Extended_Pictographic}\uFE0F]/gu, '').trim();
     qs('.sr-only', a).textContent = `（${cats}）${yt ? '動画を再生' : '新しいタブで開く'}`;
@@ -121,7 +123,7 @@ export function init(ctx) {
     card.addEventListener('pointerenter', play); card.addEventListener('pointerleave', stop);
     card.addEventListener('focus', play); card.addEventListener('blur', stop);
   };
-  qsa('[data-preview]', section).forEach((c) => preview(c, qs('.feat__pic', c), c.dataset.preview));
+  qsa('[data-preview]', section).forEach((c) => preview(c, qs('.feat__pic, .case__pic', c), c.dataset.preview));
 
   /* ---------- hover: 3D tilt + inner parallax ---------- */
   const tilt = (a) => {
@@ -293,7 +295,7 @@ export function init(ctx) {
       else c.el.remove();
     });
     const fresh = [];
-    list.forEach((item, n) => {
+    list.forEach((item) => {
       let c = cards.get(item.id);
       const p = pos.get(item.id);
       if (!c) {
@@ -309,7 +311,6 @@ export function init(ctx) {
       } else {
         apply(c.el, p, cap);
       }
-      qs('[data-edge]', c.el).textContent = `${String(n + 1).padStart(2, '0')}A`;
       // keep DOM order = reading order
       sheet.appendChild(c.el);
     });

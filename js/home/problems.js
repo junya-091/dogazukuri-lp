@@ -110,8 +110,9 @@ export function init(ctx) {
       const fr = b.fix.getBoundingClientRect();
       const f = { x: fr.left - sr.left, y: fr.top - sr.top };
       let a, e;
-      if (down) { a = [r.x + Math.min(r.w * 0.3, 40), r.y + r.h + (kind === 'circle' ? 14 : 20)]; e = [Math.max(f.x + 10, a[0] + 14), f.y - 6]; if (e[1] - a[1] < 24) e[1] = a[1] + 24; }
-      else { a = [r.x + r.w + (kind === 'circle' ? 20 : 14), r.y + r.h * 0.5]; e = [f.x - 14, Math.min(Math.max(a[1], f.y + 14), f.y + fr.height - 14)]; }
+      const lr = b.scene.querySelector('.problems__line .nb:last-child').getBoundingClientRect(); // start after the closing 」, never through the words
+      if (down) { a = [r.x + Math.min(r.w * 0.3, 40), Math.max(r.y + r.h + (kind === 'circle' ? 14 : 20), lr.bottom - sr.top + 6)]; e = [Math.max(f.x + 10, a[0] + 14), f.y - 6]; if (e[1] - a[1] < 24) e[1] = a[1] + 24; }
+      else { a = [Math.max(r.x + r.w, kind === 'under' || lr.top < mr.bottom ? lr.right - sr.left : 0) + 18, r.y + r.h * 0.5]; e = [f.x - 14, Math.min(Math.max(a[1], f.y + 14), f.y + fr.height - 14)]; }
       setD(b.paths.arrow, b.svg, arrowPaths(a, e, down), 'pen pen--thin');
     });
   };

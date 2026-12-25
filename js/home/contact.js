@@ -12,10 +12,6 @@ export function init(ctx) {
   const { gsap, ScrollTrigger, reduced } = ctx;
   const root = qs('#contact');
   if (!root) return;
-  const tc = qs('.ct__tc', root);
-  let f = 59 * 60 * 24 + 50 * 24; // bars run up to 01:00:00:00, like a tape head before programme start
-  ctx.loop(root, (t, dt) => { f += dt / (1000 / 24); tc.textContent = ctx.timecode(f); });
-
   if (reduced || !gsap) { root.classList.add('is-on'); return; }
 
   const io = new IntersectionObserver(([e]) => {

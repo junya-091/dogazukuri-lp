@@ -2,7 +2,7 @@
    SEC 11 PROFILE — clapperboard (owner: H2)
    The slate is held open, snaps shut exactly once when it comes on screen
    (no sound — a hard 2-frame jolt instead), and the slate fields are then
-   chalked in left-to-right. Slate TC runs while on screen.
+   chalked in left-to-right.
    Reduced motion / no JS: the closed slate with every field filled in.
    ========================================================================== */
 import { qs, qsa } from '../core.js';
@@ -12,9 +12,6 @@ export function init(ctx) {
   const root = qs('#profile');
   const slate = root && qs('[data-slate]', root);
   if (!slate) return;
-  const tc = qs('.slate__tc', slate);
-  let f = 0;
-  ctx.loop(slate, (t, dt) => { f += dt / (1000 / 24); tc.textContent = ctx.timecode(f); });
   if (reduced || !gsap) return;
 
   const top = qs('.slate__stick--top', slate);

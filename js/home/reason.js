@@ -3,7 +3,7 @@
    Desktop/tablet: the four panels sit on a horizontal dolly track that pins and
    whips from panel to panel (hold → fast quintic pan with horizontal motion
    blur → hold). Every panel carries a hands-on demo:
-     board  — storyboard cuts drawn as pencil strokes (click a cut to redraw)
+     board  — storyboard wiped into the finished shot (click a cut to replay)
      crop   — 9:16 / 1:1 / 16:9 reframe over one shot (drag / buttons)
      grade  — LOG ⇄ graded wipe (drag / range input)
      gen    — a still dissolves into the AI-generated clip (noise dissolve, pointer reveals)
@@ -13,34 +13,24 @@ import { qs, qsa, clamp, lerp } from '../core.js';
 
 /* ---------- demos ---------- */
 function boardDemo(el, ctx) {
+  // the real storyboard of an award-winning short, wiped halfway into the finished shot
   const { gsap, reduced } = ctx;
   const cuts = qsa('.board__cut', el);
-  const prep = (cut) => qsa('path', cut).map((p) => {
-    const len = Math.ceil(p.getTotalLength ? p.getTotalLength() : 300) + 2;
-    p.style.strokeDasharray = `${len}`;
-    return { p, len };
-  });
-  const sets = cuts.map(prep);
-  const hide = (set) => set.forEach(({ p, len }) => { p.style.strokeDashoffset = `${len}`; });
-  const drawCut = (i, delay = 0) => {
-    const set = sets[i];
-    hide(set);
-    const inks = set.filter(({ p }) => p.classList.contains('ink'));
-    const marks = set.filter(({ p }) => p.classList.contains('mark'));
-    const tl = gsap.timeline({ delay });
-    inks.forEach(({ p, len }, k) => tl.to(p, { strokeDashoffset: 0, duration: clamp(len / 260, 0.18, 0.6), ease: 'power1.inOut' }, k ? '>-0.05' : 0));
-    marks.forEach(({ p }) => tl.to(p, { strokeDashoffset: 0, duration: 0.35, ease: 'power2.out' }, '>-0.02'));
-    cuts[i].classList.add('is-drawn');
-    return tl;
+  const rest = (cut) => parseFloat(cut.style.getPropertyValue('--rest')) || 50;
+  const set = (cut, v) => cut.style.setProperty('--w', `${v}%`);
+  cuts.forEach((c) => set(c, rest(c)));
+  if (reduced || !gsap) return { activate() {}, deactivate() {} };
+  const play = (cut, delay = 0) => {
+    const o = { v: 100 };
+    gsap.killTweensOf(cut);
+    set(cut, 100);
+    return gsap.timeline({ delay, onUpdate: () => set(cut, o.v) })
+      .to(o, { v: 0, duration: 1.1, ease: 'cut' }, 0.35)
+      .to(o, { v: rest(cut), duration: 0.8, ease: 'cut' }, '+=0.45');
   };
-  if (reduced) return { activate() {}, deactivate() {} };
-  sets.forEach(hide);
   let done = false;
-  cuts.forEach((cut, i) => cut.addEventListener('click', () => drawCut(i)));
-  return {
-    activate() { if (done) return; done = true; cuts.forEach((_, i) => drawCut(i, 0.15 + i * 0.55)); },
-    deactivate() {}
-  };
+  cuts.forEach((c) => { set(c, 100); c.addEventListener('click', () => play(c)); });
+  return { activate() { if (done) return; done = true; cuts.forEach((c, i) => play(c, 0.1 + i * 0.4)); }, deactivate() {} };
 }
 
 function cropDemo(el, ctx) {

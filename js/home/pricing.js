@@ -12,9 +12,9 @@ import { qs, qsa } from '../core.js';
 const DAYS = 30;
 const DOW = ['月', '火', '水', '木', '金', '土', '日'];
 const PLANS = {
-  light: { name: 'ライト', posts: [0, 7, 14, 21], shoots: [0], label: '月4本（週1投稿）', shootLabel: '撮影 月1回' },
-  standard: { name: 'スタンダード', posts: [0, 3, 7, 10, 14, 17, 21, 24], shoots: [0, 14], label: '月8本（週2投稿）', shootLabel: '撮影 月2回' },
-  premium: { name: 'プレミアム', posts: Array.from({ length: 15 }, (_, i) => i * 2), shoots: [0, 10, 20], label: '月15本（ほぼ毎日ペース）', shootLabel: '撮影 月3回まで' }
+  light: { name: 'ライト', posts: [0, 7, 14, 21], shoots: [10], label: '月4本（週1投稿）', shootLabel: '撮影 月1回' },
+  standard: { name: 'スタンダード', posts: [0, 3, 7, 10, 14, 17, 21, 24], shoots: [9, 22], label: '月8本（週2投稿）', shootLabel: '撮影 月2回' },
+  premium: { name: 'プレミアム', posts: Array.from({ length: 15 }, (_, i) => i * 2), shoots: [3, 11, 23], label: '月15本（2日に1本）', shootLabel: '撮影 月3回まで' }
 };
 
 export function init(ctx) {

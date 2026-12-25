@@ -52,7 +52,7 @@ export function init(ctx) {
   pgm.className = 'sw__pgm';
   pgm.setAttribute('aria-hidden', 'true');
   pgm.innerHTML = '<div class="sw__screen"><div class="sw__edge"></div></div>' +
-    '<div class="sw__osd"><span class="sw__safe"></span><span class="sw__badge">PGM</span><span class="sw__src"></span><span class="sw__tc">00:00:00:00</span>' +
+    '<div class="sw__osd"><span class="sw__safe"></span><span class="sw__badge">表示中</span><span class="sw__src"></span><span class="sw__tc">00:00:00:00</span>' +
     '<span class="sw__lt"><small></small><span></span></span></div><div class="sw__auto"><i></i></div>';
   const screen = qs('.sw__screen', pgm);
   const edge = qs('.sw__edge', pgm);
@@ -93,7 +93,7 @@ export function init(ctx) {
     '<div class="sw__panel">' +
       `<div class="sw__bus" aria-hidden="true"><div class="sw__busrow sw__busrow--pgm"><span>PGM</span>${keys('pgm')}</div><div class="sw__busrow sw__busrow--pvw"><span>PVW</span>${keys('pvw')}</div></div>` +
       '<div class="sw__tbar" aria-hidden="true"><i></i></div>' +
-      '<div class="sw__ctl"><button type="button" class="sw__btn" data-sw-auto aria-pressed="true">AUTO</button><button type="button" class="sw__btn" data-sw-cut>CUT ▸ PVW</button><span class="sw__hint" aria-hidden="true">KEY 1–6</span></div>' +
+      '<div class="sw__ctl"><button type="button" class="sw__btn" data-sw-auto aria-pressed="true">自動で切り替え</button><button type="button" class="sw__btn" data-sw-cut>CUT ▸ PVW</button><span class="sw__hint" aria-hidden="true">KEY 1–6</span></div>' +
     '</div>';
   const copy = qs('.sw__copy', info);
   const cTag = qs('.sw__tag', info), cName = qs('.sw__name', info), cText = qs('.sw__text', info);
@@ -119,7 +119,7 @@ export function init(ctx) {
     const t = document.createElement('span');
     t.className = 'sw__tally';
     t.setAttribute('aria-hidden', 'true');
-    t.innerHTML = '<b class="pgm">PGM</b><b class="pvw">PVW</b>';
+    t.innerHTML = '<b class="pgm">表示中</b><b class="pvw">次</b>';
     d.mon.appendChild(t);
     qsa(':scope > img', d.mon).forEach((im) => im.style.setProperty('--i', d.i));
     d.mon.style.setProperty('--i', d.i);
@@ -146,7 +146,7 @@ export function init(ctx) {
     stNext.textContent = `PVW IN ${next + 1}`;
   };
   const setCopy = (d) => {
-    cTag.textContent = `IN ${d.i + 1} — ${d.tag}`;
+    cTag.textContent = d.tag;
     cName.textContent = d.name;
     cText.innerHTML = d.descHTML;
     ltTag.textContent = d.tag.toUpperCase();

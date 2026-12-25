@@ -9,6 +9,7 @@ c ai-okashina-tomodachi "$D/Sousaku _ハロウィン/99/完成_おかしなと�
 c fluorescent-noise "$T/01_蛍光灯ノイズ/exports/蛍光灯ノイズ_teaser_16x9.mp4" 3.9 3.6 640 &
 c ai-laundromat "$P/05_/乾燥機が止まるまで_01_完成.mp4" 12 3 640 &
 c ai-monday-dance "$P/20_MV/月曜日をぶっとばせ_MV_完成_1080p.mp4" 40.2 3 640 &
+c kameda-recruit "${KAMEDA:?KAMEDA=亀田の案件フォルダを指定}/訴求_ver1/99/HP版_99.mp4" 9.02 2.3 540 &
 wait
 c ai-wan3-battle "$P/17_Wan3.0用/17_1080p_30fps.mp4" 20.3 2.9 640 &
 c ai-contact-error "$P/06/99/99_CONTACT_ERROR_MASTER.mp4" 26 3 640 &

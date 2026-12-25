@@ -28,8 +28,8 @@
             setTimeout(function () { var h = d.getElementById('top'); if (h) h.classList.add('is-live'); }, 4000);
         })(document);
     </script>
-    <link rel="preload" as="image" href="assets/reel/poster-d.webp" media="(min-width: 600px)" fetchpriority="high">
-    <link rel="preload" as="image" href="assets/reel/poster-m.webp" media="(max-width: 599px)" fetchpriority="high">
+    <link rel="preload" as="image" href="assets/reel/poster-d.webp" media="(min-width: 600px) and (min-aspect-ratio: 1/1)" fetchpriority="high">
+    <link rel="preload" as="image" href="assets/reel/poster-m.webp" media="(max-width: 599px), (max-aspect-ratio: 1/1)" fetchpriority="high">
     <link rel="preload" as="font" type="font/woff2" href="fonts/sub/zk-900.woff2" crossorigin>
     <link rel="preload" as="font" type="font/woff2" href="fonts/sub/zk-500.woff2" crossorigin>
     <link rel="stylesheet" href="css/fonts-core.css?v=pro-20261225">
@@ -112,20 +112,19 @@
 
     <main id="main">
         <!-- SEC:01 (owner F) — showreel of published works, see js/home/hero.js -->
-        <section class="hero" id="top" data-clip="オープニング" data-accent="red" aria-labelledby="hero-title">
+        <section class="hero" id="top" data-clip="冒頭" data-accent="red" aria-labelledby="hero-title">
             <div class="hero__frame" aria-hidden="true">
                 <picture>
-                    <source media="(max-width: 599px)" srcset="assets/reel/poster-m.webp" width="720" height="960">
+                    <source media="(max-width: 599px), (max-aspect-ratio: 1/1)" srcset="assets/reel/poster-m.webp" width="720" height="960">
                     <img class="hero__poster" src="assets/reel/poster-d.webp" width="1600" height="900" alt="" decoding="async" fetchpriority="high">
                 </picture>
                 <video class="hero__video" muted playsinline loop preload="none" tabindex="-1" disablepictureinpicture></video>
                 <canvas class="hero__canvas"></canvas>
                 <div class="hero__scrim"></div>
-                <div class="hero__vf"><div class="hero__safe"><i></i><i></i><i></i><i></i></div></div>
             </div>
             <div class="hero__copy">
                 <h1 id="hero-title" class="hero__title">
-                    <span class="tl hero__kicker" data-telop><span>SNS動画・採用PR・AI映像</span></span>
+                    <span class="tl hero__kicker" data-telop><span>奈良の映像制作｜採用・SNS・PR動画</span></span>
                     <span class="tl" data-telop><span>伝わる動画を、</span></span>
                     <span class="tl tl--accent" data-telop><span><em>企画から。</em></span></span>
                 </h1>
@@ -152,19 +151,17 @@
         <!-- /SEC:01 -->
 
         <!-- SEC:02 (owner H1) -->
-        <section class="sec sec-stats" id="worksWall" data-clip="実績" data-accent="yellow" aria-labelledby="works-wall-title">
+        <section class="sec sec-stats" id="worksWall" data-clip="数字" data-accent="yellow" aria-labelledby="works-wall-title">
             <div class="stats__stage">
                 <div class="stats__window" aria-hidden="true">
                     <canvas class="stats__canvas"></canvas>
                     <div class="stats__hole"><b>選ばれる理由</b></div>
                 </div>
                 <div class="stats__layer">
-                    <p class="stats__counter" aria-hidden="true"><b>●</b><span data-stats-tc>00:00:00:00</span></p>
-                    <h2 id="works-wall-title" class="stats__title">900本以上の動画を、<br>カタチにしてきました。</h2>
+                    <h2 id="works-wall-title" class="stats__title"><span class="sr-only">900本以上の動画を制作。</span>採用も、SNSも、<br>アニメも。</h2>
                     <dl class="stats__facts">
-                        <div class="stats__fact stats__fact--main"><dt>制作本数</dt><dd><b class="t-num">900</b>本以上</dd></div>
                         <div class="stats__fact"><dt>対応社数</dt><dd><b class="t-num">30</b>社以上</dd></div>
-                        <div class="stats__fact"><dt>再生回数</dt><dd><b class="t-num">100</b>万回再生超え</dd></div>
+                        <div class="stats__fact"><dt>再生の実績</dt><dd><b class="t-num">100</b>万回超</dd></div>
                     </dl>
                     <p class="stats__cta"><a class="btn btn--primary" href="#works">制作実績を見る</a></p>
                 </div>
@@ -173,7 +170,7 @@
         <!-- /SEC:02 -->
 
         <!-- SEC:03 (owner H1) -->
-        <section class="sec sec-reason" id="reason" data-clip="選ばれる理由" data-accent="cyan" aria-labelledby="reason-title">
+        <section class="sec sec-reason" id="reason" data-clip="理由" data-accent="cyan" aria-labelledby="reason-title">
             <div class="sec__head reason__head">
                 <h2 id="reason-title" class="reason__title">選ばれる理由</h2>
                 <p class="sec__lead">目的に合わせて、<span class="nb">企画から納品まで</span><span class="nb">必要な範囲を</span><span class="nb">設計します。</span></p>
@@ -187,48 +184,18 @@
                         </div>
                         <div class="reason__demo board">
                             <div class="board__sheet">
-                                <button type="button" class="board__cut" aria-label="絵コンテのカット1を描き直す">
-                                    <svg viewBox="0 0 160 90" aria-hidden="true" focusable="false">
-                                        <path class="ink" d="M8 72 H152"/>
-                                        <path class="ink" d="M42 72 V36 H118 V72"/>
-                                        <path class="ink" d="M36 36 L46 25 H114 L124 36"/>
-                                        <path class="ink" d="M74 72 V50 H88 V72"/>
-                                        <path class="ink" d="M50 44 H66 V60 H50 Z M96 44 H112 V60 H96 Z"/>
-                                        <path class="ink" d="M58 31 H102"/>
-                                        <path class="mark" d="M18 13 H58 M51 8 L58 13 L51 18"/>
-                                    </svg>
-                                    <span><b>C-1</b>外観・引き</span>
+                                <button type="button" class="board__cut" style="--rest:50%" aria-label="かごを握る手元。絵コンテと完成したカットをもう一度見比べる">
+                                    <img src="assets/reason/cut1-final.webp" width="720" height="900" alt="" loading="lazy" decoding="async">
+                                    <img class="board__conte" src="assets/reason/cut1-conte.webp" width="720" height="900" alt="" loading="lazy" decoding="async">
+                                    <i aria-hidden="true"></i>
                                 </button>
-                                <button type="button" class="board__cut" aria-label="絵コンテのカット2を描き直す">
-                                    <svg viewBox="0 0 160 90" aria-hidden="true" focusable="false">
-                                        <path class="ink" d="M80 16 C92 16 94 28 94 32 C94 42 88 48 80 48 C72 48 66 42 66 32 C66 28 68 16 80 16 Z"/>
-                                        <path class="ink" d="M48 90 C50 64 62 56 80 56 C98 56 110 64 112 90"/>
-                                        <path class="ink" d="M74 31 h2 M84 31 h2 M76 40 C78 42 82 42 84 40"/>
-                                        <path class="ink" d="M8 8 H152 V82 H8 Z"/>
-                                        <path class="mark" d="M16 45 H36 M30 40 L36 45 L30 50 M144 45 H124 M130 40 L124 45 L130 50"/>
-                                    </svg>
-                                    <span><b>C-2</b>スタッフ・寄り</span>
-                                </button>
-                                <button type="button" class="board__cut" aria-label="絵コンテのカット3を描き直す">
-                                    <svg viewBox="0 0 160 90" aria-hidden="true" focusable="false">
-                                        <path class="ink" d="M68 12 H94 Q99 12 99 17 V75 Q99 80 94 80 H68 Q63 80 63 75 V17 Q63 12 68 12 Z"/>
-                                        <path class="ink" d="M76 38 L90 46 L76 54 Z"/>
-                                        <path class="ink" d="M99 58 C112 56 122 64 128 84 M99 68 C108 68 114 72 118 84"/>
-                                        <path class="ink" d="M24 30 L44 40 M22 52 H44"/>
-                                        <path class="mark" d="M83 46 m-12 0 a12 12 0 1 0 24 0 a12 12 0 1 0 -24 0 M83 46 m-20 0 a20 20 0 1 0 40 0"/>
-                                    </svg>
-                                    <span><b>C-3</b>手元・スマホ</span>
-                                </button>
-                                <button type="button" class="board__cut" aria-label="絵コンテのカット4を描き直す">
-                                    <svg viewBox="0 0 160 90" aria-hidden="true" focusable="false">
-                                        <path class="ink" d="M60 24 H100 V56 H60 Z"/>
-                                        <path class="ink" d="M70 32 H82 C90 32 92 36 92 40 C92 44 90 48 82 48 H70 Z"/>
-                                        <path class="ink" d="M46 66 H114 M58 74 H102"/>
-                                        <path class="mark" d="M14 82 L40 60 M30 60 H40 V70 M146 82 L120 60 M130 60 H120 V70"/>
-                                    </svg>
-                                    <span><b>C-4</b>ロゴ・締め</span>
+                                <button type="button" class="board__cut" style="--rest:47%" aria-label="赤ずきんの後ろ姿。絵コンテと完成したカットをもう一度見比べる">
+                                    <img src="assets/reason/cut2-final.webp" width="720" height="900" alt="" loading="lazy" decoding="async">
+                                    <img class="board__conte" src="assets/reason/cut2-conte.webp" width="720" height="900" alt="" loading="lazy" decoding="async">
+                                    <i aria-hidden="true"></i>
                                 </button>
                             </div>
+                            <p class="board__note">左が絵コンテ、右が完成した映像<span class="nb">（受賞作『おかしなともだち』）</span></p>
                         </div>
                     </article>
                     <article class="reason__panel" data-demo="crop" aria-labelledby="reason-h-crop">
@@ -261,8 +228,8 @@
                                 <img class="grade__after" src="assets/ai-media/food-sizzle.jpg" width="960" height="540" alt="" loading="lazy" decoding="async">
                                 <img class="grade__before" src="assets/ai-media/food-sizzle.jpg" width="960" height="540" alt="" loading="lazy" decoding="async">
                                 <span class="grade__line" aria-hidden="true"><i></i></span>
-                                <span class="grade__tag grade__tag--l" aria-hidden="true">LOG</span>
-                                <span class="grade__tag grade__tag--r" aria-hidden="true">GRADED</span>
+                                <span class="grade__tag grade__tag--l" aria-hidden="true">撮ったまま</span>
+                                <span class="grade__tag grade__tag--r" aria-hidden="true">色を整えた後</span>
                                 <input class="grade__range" type="range" min="0" max="100" value="50" aria-label="カラーグレーディング前後の比較位置">
                             </div>
                         </div>
@@ -276,8 +243,8 @@
                             <div class="gen__stage" data-cursor="drag" data-cursor-label="なぞる">
                                 <video class="gen__video" muted playsinline loop preload="none" data-src="assets/ai-media/ramen-story.mp4" poster="assets/ai-media/ramen-story.jpg" aria-hidden="true"></video>
                                 <canvas class="gen__canvas" aria-hidden="true"></canvas>
-                                <span class="gen__tag gen__tag--l" aria-hidden="true">STILL</span>
-                                <span class="gen__tag gen__tag--r" aria-hidden="true">AI GENERATED</span>
+                                <span class="gen__tag gen__tag--l" aria-hidden="true">静止画</span>
+                                <span class="gen__tag gen__tag--r" aria-hidden="true">AIで動画に</span>
                             </div>
                         </div>
                     </article>
@@ -291,9 +258,24 @@
         <section class="sec sec-works" id="works" data-clip="制作実績" data-accent="green" aria-labelledby="works-title">
             <div class="sec__head works__head">
                 <h2 id="works-title" class="works__title">制作実績</h2>
-                <p class="sec__lead">SNS・採用・PR・AI映像まで、<span class="nb">目的に合わせて</span><span class="nb">制作しています。</span></p>
-                <p class="works__key" aria-hidden="true"><span class="works__key-v">9:16 縦型</span><span class="works__key-h">16:9 横型</span></p>
-            </div>
+                </div>
+            <ul class="cases" aria-label="お客様の仕事">
+                <li><a class="case" data-preview="kameda-recruit" href="https://www.tiktok.com/@kameda_7777" target="_blank" rel="noopener">
+                    <span class="case__pic"><img src="assets/works/case-kameda.webp" width="720" height="1280" alt="作業服の社員が並び「私たちと一緒に働きませんか？」と呼びかける採用動画の一場面" loading="lazy" decoding="async"></span>
+                    <h3 class="case__name">株式会社亀田</h3>
+                    <dl class="case__facts"><div><dt>業種</dt><dd>建築美装</dd></div><div><dt>目的</dt><dd>社員の採用</dd></div><div><dt>担当</dt><dd>企画・台本・撮影・編集</dd></div></dl>
+                </a></li>
+                <li><a class="case" href="https://youtube.com/shorts/KqEVd9BJSzU" target="_blank" rel="noopener">
+                    <span class="case__pic"><img src="assets/works/work-short-10.webp" width="1080" height="1920" alt="講師が「成果を出す力を養えるからです」と話す、塾の紹介動画の一場面" loading="lazy" decoding="async"></span>
+                    <h3 class="case__name">個別指導塾 MyWay</h3>
+                    <dl class="case__facts"><div><dt>業種</dt><dd>学習塾</dd></div><div><dt>目的</dt><dd>生徒の募集</dd></div><div><dt>担当</dt><dd>編集</dd></div></dl>
+                </a></li>
+                <li><a class="case" href="https://www.tiktok.com/@mogu_bistro.coffee/video/7355048178502192392" target="_blank" rel="noopener">
+                    <span class="case__pic"><img src="assets/works/work-short-06.webp" width="1080" height="1920" alt="「南方駅から9秒」の文字と店の入口が映る、飲食店の紹介動画の一場面" loading="lazy" decoding="async"></span>
+                    <h3 class="case__name">mogu bistro.coffee</h3>
+                    <dl class="case__facts"><div><dt>業種</dt><dd>飲食店</dd></div><div><dt>目的</dt><dd>お店の紹介</dd></div><div><dt>担当</dt><dd>TikTok運用</dd></div></dl>
+                </a></li>
+            </ul>
             <div class="feat" id="aiWorks">
                 <div class="feat__head">
                     <h3 class="feat__title">AI作品・受賞歴</h3>
@@ -362,7 +344,7 @@
         <!-- /SEC:05 -->
 
         <!-- SEC:06 (owner H2) -->
-        <section class="sec sec-services" id="services" data-clip="依頼できること" data-accent="blue" aria-labelledby="services-title">
+        <section class="sec sec-services" id="services" data-clip="依頼" data-accent="blue" aria-labelledby="services-title">
             <div class="sw__head">
                 <h2 id="services-title">依頼できること</h2>
                 <p class="sec__lead">企画・撮影・編集・運用まで、<span class="nb">必要な範囲だけ</span><span class="nb">依頼できます。</span></p>
@@ -407,7 +389,7 @@
         <!-- /SEC:06 -->
 
         <!-- SEC:07 (owner H2) -->
-        <section class="sec sec-process" id="process" data-clip="制作フロー" data-accent="cyan" aria-labelledby="process-title">
+        <section class="sec sec-process" id="process" data-clip="流れ" data-accent="cyan" aria-labelledby="process-title">
             <div class="pf">
                 <div class="pf__copy">
                     <h2 id="process-title">企画から納品まで、<br><span class="nb">必要な工程を</span><span class="nb">まとめて</span><span class="nb">対応します</span></h2>
@@ -466,9 +448,9 @@
                     <h3>プレミアムプラン</h3>
                     <p class="price pr__price"><span class="t-num pr__num">¥360,000</span><span class="pr__per"> / 月（税別）</span></p>
                     <p class="pr__unit">1本あたり <strong>¥24,000</strong><span class="pr__tax">（税込 ¥396,000）</span></p>
-                    <p class="pr__lead">毎日ペースで一気に伸ばしたい方へ。</p>
+                    <p class="pr__lead">本数を増やして、一気に伸ばしたい方へ。</p>
                     <ul class="dots pr__list">
-                        <li>ショート動画 月15本<span class="nb">（ほぼ毎日）</span></li>
+                        <li>ショート動画 月15本<span class="nb">（2日に1本）</span></li>
                         <li>撮影 月3回まで</li>
                         <li>週次レポート＋<span class="nb">月次戦略MTG</span></li>
                     </ul>
@@ -478,7 +460,7 @@
             <article class="price-card price-card--wide pr__custom" data-plan="custom">
                 <p class="price-label pr__label">単発のご依頼</p>
                 <h3>まとめ制作・その他の映像制作</h3>
-                <p>採用・PRショートは <strong>3本 180,000円〜（1本6万円〜）／6本 330,000円〜（税別）</strong>。単発・AI動画・配信も個別見積。</p>
+                <p>採用・PRショートは <strong><span class="nb">3本 180,000円〜</span><span class="nb">（1本6万円〜）</span>／<span class="nb">6本 330,000円〜</span><span class="nb">（税別）</span></strong>。単発・AI動画・配信も個別見積。</p>
                 <a class="btn btn--ink pr__cta" href="contact.html?topic=custom">内容を相談する</a>
             </article>
             <p class="pricing-note pr__note">※すべて税別（交通費実費）。月額プランは継続前提のため、単発より1本単価を抑えています。</p>
@@ -486,7 +468,7 @@
         <!-- /SEC:08 -->
 
         <!-- SEC:09 (owner H2) -->
-        <section class="sec sec-experience" id="experience" data-clip="Web・3D" data-accent="blue" aria-labelledby="demo-title">
+        <section class="sec sec-experience" id="experience" data-clip="3D" data-accent="blue" aria-labelledby="demo-title">
             <div class="xp">
                 <div class="xp__copy">
                     <h2 id="demo-title">Web・3Dも<span class="nb">制作します</span></h2>
@@ -525,9 +507,9 @@
         <!-- /SEC:09 -->
 
         <!-- SEC:10 (owner H2) -->
-        <section class="sec sec-signage" id="signage" data-clip="動画看板" data-accent="magenta" aria-labelledby="signage-title">
+        <section class="sec sec-signage" id="signage" data-clip="看板" data-accent="magenta" aria-labelledby="signage-title">
             <div class="sg__head">
-                <h2 id="signage-title"><span>作った動画を、</span><span><span class="nb">お店で</span><span class="nb"><span class="nb">「見てもらえる場所」</span><span class="nb">まで。</span></span></span></h2>
+                <h2 id="signage-title"><span>作った動画を、</span><span>お店で流すところまで。</span></h2>
                 <p class="sec__lead">機器選びから設置・動画制作まで、<span class="nb">店頭で再生できる状態まで</span><span class="nb">まとめて対応します。</span></p>
             </div>
             <div class="sg">
@@ -568,9 +550,9 @@
                         <div class="signage-price sg__price" aria-label="LARGE導入価格の目安">
                             <div class="signage-price__item"><span class="signage-price__label">機器代は実費</span> <span class="signage-price__value">（目安：150,000円〜）</span></div>
                             <div class="signage-price__item"><span class="signage-price__label">導入・設定サポート</span> <span class="signage-price__value">50,000円〜</span></div>
-                            <div class="signage-price__item signage-price__item--estimate"><span class="signage-price__label">導入目安</span> <span class="signage-price__value">200,000円〜</span></div>
+                            <div class="signage-price__item signage-price__item--estimate"><span class="signage-price__label">導入目安（税込）</span> <span class="signage-price__value">200,000円〜</span></div>
                         </div>
-                        <p class="signage-note sg__note">※動画制作は別途・表示は税込。屋内／屋外モデル対応。</p>
+                        <p class="signage-note sg__note">※動画制作は別途です。屋内用・屋外用があります。</p>
                         <a class="btn btn--ghost signage-cta" href="contact.html?topic=signage">動画看板について相談する</a>
                     </div>
                 </article>
@@ -591,22 +573,18 @@
                         <div class="signage-price sg__price" aria-label="MINI導入価格の目安">
                             <div class="signage-price__item"><span class="signage-price__label">機器代は実費</span> <span class="signage-price__value">（目安：30,000円〜）</span></div>
                             <div class="signage-price__item"><span class="signage-price__label">初期設定・導入サポート</span> <span class="signage-price__value">15,000円〜</span></div>
-                            <div class="signage-price__item signage-price__item--estimate"><span class="signage-price__label">導入目安</span> <span class="signage-price__value">45,000円〜</span></div>
+                            <div class="signage-price__item signage-price__item--estimate"><span class="signage-price__label">導入目安（税込）</span> <span class="signage-price__value">45,000円〜</span></div>
                         </div>
-                        <p class="signage-note sg__note">※動画制作は別途・表示は税込。ループ再生・差し替え対応。</p>
+                        <p class="signage-note sg__note">※動画制作は別途です。動画の差し替えもできます。</p>
                         <a class="btn btn--ghost signage-cta" href="contact.html?topic=signage">動画看板について相談する</a>
                     </div>
                 </article>
-            </div>
-            <div class="signage-support sg__support">
-                <h3><span class="nb">動画を作るだけでなく、</span><span class="nb">使われるところまで。</span></h3>
-                <p>機器選びから設置・初期設定まで、実際に使える状態を一緒につくります。</p>
             </div>
         </section>
         <!-- /SEC:10 -->
 
         <!-- SEC:11 (owner H2) -->
-        <section class="sec sec-profile" id="profile" data-clip="プロフィール" data-accent="green" aria-labelledby="profile-title">
+        <section class="sec sec-profile" id="profile" data-clip="人" data-accent="green" aria-labelledby="profile-title">
             <div class="pfl">
                 <div class="slate" data-slate>
                     <div class="slate__sticks" aria-hidden="true">
@@ -616,11 +594,11 @@
                     </div>
                     <div class="slate__board">
                         <div class="slate__row slate__row--prod">
-                            <span class="slate__k" aria-hidden="true">PROD.</span>
+                            <span class="slate__k" aria-hidden="true">制作</span>
                             <p class="slate__v slate__v--prod">ドーガづくり</p>
                         </div>
                         <div class="slate__row slate__row--dir">
-                            <span class="slate__k" aria-hidden="true">DIRECTOR</span>
+                            <span class="slate__k" aria-hidden="true">監督</span>
                             <h2 id="profile-title" class="slate__v slate__name">和田隼弥</h2>
                         </div>
                         <dl class="profile-list slate__grid">
@@ -628,24 +606,22 @@
                             <div class="slate__cell"><dt class="slate__k">対応社数</dt><dd class="slate__v">30社以上</dd></div>
                             <div class="slate__cell slate__cell--wide"><dt class="slate__k">エリア</dt><dd class="slate__v">関西中心 / 全国オンライン可</dd></div>
                         </dl>
-                        <div class="slate__foot" aria-hidden="true"><span>SCENE <b>11</b></span><span>TAKE <b>01</b></span><span>ROLL <b>A</b></span><span class="slate__tc">00:00:00:00</span></div>
                     </div>
                 </div>
                 <div class="pfl__copy">
-                    <p class="sec__lead pfl__lead">奈良を拠点に、採用とSNSの動画を企画から編集まで手がけています。<br>現場で撮る実写も、受賞歴のあるAI映像も、同じ手で仕上げます。</p>
+                    <h3 class="pfl__h">最初の相談から納品まで、<br>和田が見ます。</h3>
+                    <p class="sec__lead pfl__lead">撮影の規模に合わせて、チームを組みます。</p>
                 </div>
             </div>
         </section>
         <!-- /SEC:11 -->
 
         <!-- SEC:12 (owner H2) -->
-        <section class="sec sec-faq" id="faq" data-clip="FAQ" data-accent="cyan" aria-labelledby="faq-title">
+        <section class="sec sec-faq" id="faq" data-clip="質問" data-accent="cyan" aria-labelledby="faq-title">
             <div class="srt__head">
                 <h2 id="faq-title">よくある質問</h2>
-                <p class="srt__file t-mono" aria-hidden="true">dogazukuri_faq.srt — 6 cues — UTF-8</p>
             </div>
             <div class="srt">
-                <div class="srt__cols t-mono" aria-hidden="true"><span>#</span><span>START --&gt; END</span><span>TEXT</span></div>
                 <div class="faq-list srt__list">
                     <details class="faq-item srt__cue">
                         <summary>何を作ればいいか決まっていなくても相談できますか？</summary>
@@ -677,13 +653,12 @@
         <!-- /SEC:12 -->
 
         <!-- SEC:13 (owner H2) -->
-        <section class="sec sec-contact" id="contact" data-clip="お問い合わせ" data-accent="red" aria-labelledby="contact-title">
+        <section class="sec sec-contact" id="contact" data-clip="相談" data-accent="red" aria-labelledby="contact-title">
             <div class="bars" aria-hidden="true">
                 <div class="bars__top"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
                 <div class="bars__mid"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
                 <div class="bars__low"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
             </div>
-            <p class="ct__tone t-mono" aria-hidden="true"><span>BARS &amp; TONE</span><span>1kHz −20dBFS</span><span class="ct__tc">00:59:50:00</span></p>
             <div class="ct__panel">
                 <h2 id="contact-title">まだ内容が<span class="nb">固まって</span><span class="nb">いなくても</span><br><span class="nb">大丈夫です</span></h2>
                 <p class="sec__lead ct__lead">作りたいイメージや予算感から、<span class="nb">必要な制作範囲を</span><span class="nb">一緒に整理します。</span></p>
