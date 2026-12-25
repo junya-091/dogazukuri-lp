@@ -135,8 +135,8 @@
 .pf__no { grid-row: 1 / span 2; align-self: start; margin-top: 3px; display: inline-grid; place-items: center; height: 24px; font-size: .7rem; font-weight: 600; color: var(--accent); border: 1px solid currentColor; transition: background-color .25s, color .25s; }
 .pf__step h3 { font-size: 1.05rem; line-height: 1.35; }
 .pf__step p { font-size: .88rem; line-height: 1.7; color: color-mix(in srgb, var(--chalk) 80%, transparent); }
-.js:not(.reduced) .pf.is-live .pf__step { opacity: .5; }
-.js:not(.reduced) .pf.is-live .pf__step.is-done { opacity: .72; }
+.js:not(.reduced) .pf.is-live .pf__step { opacity: .62; }
+.js:not(.reduced) .pf.is-live .pf__step.is-done { opacity: .8; }
 .js:not(.reduced) .pf.is-live .pf__step.is-on { opacity: 1; }
 .pf.is-live .pf__step.is-on .pf__no, .pf.is-live .pf__step.is-done .pf__no { background: var(--accent); color: #001a17; border-color: var(--accent); }
 
@@ -618,3 +618,6 @@
   html:not(.js) .sg__card--large, html.reduced .sg__card--large { grid-row: 1; }
   html:not(.js) .sg__card--mini, html.reduced .sg__card--mini { grid-row: 2; }
 }
+
+/* the monitor speaks through the picture: no source name / timecode printed over faces */
+.sw__osd .sw__src, .sw__osd .sw__tc, .sw__status { display: none; }

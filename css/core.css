@@ -192,7 +192,12 @@ main { display: block; }
   font-family: var(--font-mono); font-size: var(--fs-hud); letter-spacing: .12em; color: var(--dim);
 }
 .sec__label::before { content: ""; width: 10px; height: 10px; background: var(--accent); }
-.sec__lead { font-size: var(--fs-lead); line-height: 1.9; max-width: 40em; color: color-mix(in srgb, var(--fg) 82%, transparent); text-wrap: balance; }
+.sec__lead { font-size: var(--fs-lead); line-height: 1.9; max-width: 40em; color: color-mix(in srgb, var(--fg) 82%, transparent); }
+/* Japanese breaks at phrase boundaries (Chrome); others keep the .nb spans */
+@supports (word-break: auto-phrase) {
+  h1, h2, h3, h4, .sec__lead, .reason__text p, .pfl__lead, summary, .sw__pick, .sw__text, .sw__desc, .works__name, .feat__cap, .xp__summary, .signage-card p, .sg__support p, .pr__custom p, .pr__note, .pr__common, .pf__step p, .hero__lead { word-break: auto-phrase; }
+  .sec__lead, .reason__text p { text-wrap: balance; }
+}
 
 /* Baseline layout for not-yet-directed sections (SEC 02–13 placeholders).
    H1/H2 override inside their own css. Keeps content readable without JS. */
@@ -503,7 +508,7 @@ body.menu-open .nav { background: var(--screen-black); }
 .hero__proof li { padding: 0 18px; border-left: 1px solid rgba(245,245,242,.32); line-height: 1.5; }
 .hero__proof li:first-child { padding-left: 0; border-left: 0; }
 .hero__proof b { font-family: var(--font-display); font-weight: 900; font-size: 1.5em; line-height: 1; margin-right: 2px; }
-.hero__proof a { color: #ffd89c; text-underline-offset: .35em; text-decoration-thickness: 1px; }
+.hero__proof a { white-space: nowrap; color: #ffd89c; text-underline-offset: .35em; text-decoration-thickness: 1px; }
 
 /* what is on screen now */
 .reel { position: absolute; z-index: 3; right: var(--gutter); bottom: calc(var(--hud-h) + clamp(28px, 6vh, 64px)); width: min(33vw, 470px); text-shadow: 0 1px 12px rgba(0,0,0,.7); }
@@ -557,6 +562,7 @@ body.menu-open .nav { background: var(--screen-black); }
   .hero__lead { font-size: 1rem; }
   .hero__actions .btn { flex: 1 1 100%; }
   .hero__proof li { padding: 0 12px; }
+  .hero__proof li:last-child { flex: 1 0 100%; padding-left: 0; border-left: 0; }
 }
 
 /* ---------- 14. Footer shell ---------- */

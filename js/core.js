@@ -413,7 +413,7 @@ function setupNav() {
 
   // sticky CTA on mobile: hidden while hero or #works are on screen
   const sticky = qs('.sticky-cta');
-  const hideFor = qsa('#top, #works, #contact');
+  const hideFor = qsa('#top, #works, #contact, #footer');
   if (sticky && hideFor.length) {
     const vis = new Set();
     const io = new IntersectionObserver((es) => {
@@ -519,7 +519,6 @@ export function openVideo({ url, title = '', originEl = null, poster = '', onOpe
   iframe.src = `https://www.youtube-nocookie.com/embed/${yt.id}?autoplay=1&rel=0&playsinline=1&modestbranding=1`;
   iframe.title = title || 'YouTube動画プレーヤー';
   iframe.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
-  iframe.allowFullscreen = true;
   m.frame.appendChild(iframe);
   m.root.classList.add('is-open');
   qsa('main, .nav, .hud, footer').forEach((n) => n.setAttribute('inert', ''));

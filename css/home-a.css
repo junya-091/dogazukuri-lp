@@ -91,7 +91,7 @@
 .reason__tag { font-family: var(--font-mono); font-size: var(--fs-hud); letter-spacing: .2em; color: var(--accent); display: flex; align-items: center; gap: 10px; }
 .reason__tag::before { content: ""; width: 26px; height: 1px; background: currentColor; }
 .reason__text h3 { font-size: clamp(2.2rem, 4.6vw, 4.8rem); line-height: 1.08; letter-spacing: -.04em; }
-.reason__text p:not(.reason__tag) { font-size: var(--fs-lead); line-height: 1.9; color: color-mix(in srgb, var(--fg) 84%, transparent); max-width: 26em; text-wrap: balance; }
+.reason__text p:not(.reason__tag) { font-size: var(--fs-lead); line-height: 1.9; color: color-mix(in srgb, var(--fg) 84%, transparent); max-width: 26em; }
 .reason__demo { position: relative; min-width: 0; }
 .reason__pan { display: none; }
 
