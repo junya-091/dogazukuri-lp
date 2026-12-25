@@ -1,57 +1,30 @@
 /* ==========================================================================
-   SEC 01 HERO — scroll-scrubbed image sequence + WebGL RGB-shift / liquid
-   displacement, viewfinder HUD, telop cut-ins, and the "drop into the
-   timeline clip" exit. (owner: F)
+   SEC 01 HERO — showreel. The first screen plays our own published works
+   (assets/reel, cut by scripts/build-reel.py). Desktop draws the video through
+   WebGL so the picture still reacts to the pointer; the shot bar names what is
+   on screen, links to it and jumps between works. Scrolling away drops the
+   picture into its clip on the timeline HUD. (owner: F)
    ========================================================================== */
 import { timecode, clamp, lerp, qs, qsa } from '../core.js';
+import { reelShots, reelDuration } from '../data/reel.js';
 
-const FRAMES = 90;
-const SRC_DURATION = 5.1667; // seconds of hero-motion-web.mp4
-const SCRUB_END = 0.76; // portion of the pin used for the frame scrub
-const frameUrl = (set, i) => `assets/hero/seq/${set}/${String(i + 1).padStart(3, '0')}.webp`;
+const FPS = 30;
+const SIZE = { d: [1600, 900], m: [720, 960] };
 
-/* ---------- frame store ---------- */
-function createStore(set) {
-  const frames = new Array(FRAMES).fill(null);
-  const pending = new Map();
-  const decode = async (i) => {
-    if (frames[i] || pending.has(i)) return pending.get(i);
-    const p = (async () => {
-      const url = frameUrl(set, i);
-      if ('createImageBitmap' in window) {
-        const res = await fetch(url);
-        if (!res.ok) throw new Error(`frame ${i} ${res.status}`);
-        const blob = await res.blob();
-        frames[i] = await createImageBitmap(blob);
-      } else {
-        const img = new Image();
-        img.src = url;
-        await img.decode();
-        frames[i] = img;
-      }
-      return frames[i];
-    })().catch(() => null).finally(() => pending.delete(i));
-    pending.set(i, p);
-    return p;
-  };
-  const queue = async (indices, concurrency = 6) => {
-    let k = 0;
-    const worker = async () => { while (k < indices.length) { const i = indices[k++]; await decode(i); } };
-    await Promise.all(Array.from({ length: concurrency }, worker));
-  };
-  /** nearest decoded frame to i (searching backwards first so motion never jumps ahead) */
-  const nearest = (i) => {
-    if (frames[i]) return i;
-    for (let d = 1; d < FRAMES; d++) {
-      if (i - d >= 0 && frames[i - d]) return i - d;
-      if (i + d < FRAMES && frames[i + d]) return i + d;
-    }
-    return -1;
-  };
-  return { frames, decode, queue, nearest };
+/** AV1 only where the device decodes it in hardware (battery); H.264 everywhere else. */
+async function pickSource(set) {
+  const h264 = `assets/reel/reel-${set}.mp4`, av1 = `assets/reel/reel-${set}-av1.mp4`;
+  try {
+    const [width, height] = SIZE[set];
+    const info = await navigator.mediaCapabilities.decodingInfo({
+      type: 'file',
+      video: { contentType: 'video/mp4; codecs="av01.0.08M.08"', width, height, bitrate: 1500000, framerate: FPS }
+    });
+    return info.supported && info.powerEfficient ? av1 : h264;
+  } catch (_) { return h264; }
 }
 
-/* ---------- renderers ---------- */
+/* ---------- renderer ---------- */
 const VERT = `#version 300 es
 in vec2 position; out vec2 vUv;
 void main(){ vUv = position * .5 + .5; gl_Position = vec4(position, 0., 1.); }`;
@@ -59,8 +32,8 @@ void main(){ vUv = position * .5 + .5; gl_Position = vec4(position, 0., 1.); }`;
 const FRAG = `#version 300 es
 precision highp float;
 in vec2 vUv; out vec4 o;
-uniform sampler2D uA, uB;
-uniform float uMix, uTime, uAmt, uScrollVel;
+uniform sampler2D uTex;
+uniform float uTime, uAmt, uScrollVel, uKick;
 uniform vec2 uRes, uImg, uFocus, uMouse, uVel;
 float h(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 float n(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.-2.*f);
@@ -70,32 +43,22 @@ vec2 cover(vec2 uv){
   vec2 s = rs > ri ? vec2(1., ri / rs) : vec2(rs / ri, 1.);
   return uv * s + (1. - s) * uFocus;
 }
-vec3 samp(vec2 uv){ uv.y = 1. - uv.y; return mix(texture(uA, uv).rgb, texture(uB, uv).rgb, uMix); }
+vec3 samp(vec2 uv){ return texture(uTex, vec2(uv.x, 1. - uv.y)).rgb; }
 void main(){
   vec2 uv = vUv;
-  vec2 asp = vec2(uRes.x / uRes.y, 1.);
-  vec2 d = (uv - uMouse) * asp;
+  vec2 d = (uv - uMouse) * vec2(uRes.x / uRes.y, 1.);
   float fall = exp(-dot(d, d) * 9.);
   float sp = clamp(length(uVel) * 6., 0., 1.);
-  // liquid displacement: curl-ish noise around the pointer, scaled by pointer speed
   vec2 q = uv * 5. + uTime * .15;
   vec2 nz = vec2(n(q), n(q + 7.3)) - .5;
-  vec2 off = (nz * .07 + uVel * .35) * fall * (.25 + sp) * uAmt;
-  // RGB split along motion (pointer) + vertical scroll speed
-  vec2 dir = uVel * fall * 1.2 * uAmt + vec2(0., uScrollVel * .00022);
-  vec2 base = cover(uv + off);
-  vec3 c;
-  c.r = samp(cover(uv + off + dir)).r;
-  c.g = samp(base).g;
-  c.b = samp(cover(uv + off - dir)).b;
-  // gentle optical vignette
-  float v = smoothstep(1.25, .35, length((uv - .5) * vec2(1.05, 1.2)));
-  c *= mix(.72, 1., v);
+  vec2 off = (nz * .05 * sp + uVel * .35) * fall * uAmt;
+  vec2 dir = uVel * fall * 1.2 * uAmt + vec2(uKick * .012, uScrollVel * .00022);
+  vec3 c = vec3(samp(cover(uv + off + dir)).r, samp(cover(uv + off)).g, samp(cover(uv + off - dir)).b);
   o = vec4(c, 1.);
 }`;
 
 function createGL(canvas) {
-  const gl = canvas.getContext('webgl2', { antialias: false, alpha: false, premultipliedAlpha: false, powerPreference: 'high-performance' });
+  const gl = canvas.getContext('webgl2', { antialias: false, alpha: false, premultipliedAlpha: false });
   if (!gl) return null;
   const sh = (type, src) => {
     const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s);
@@ -108,156 +71,109 @@ function createGL(canvas) {
   gl.linkProgram(prog);
   if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(prog));
   gl.useProgram(prog);
-  const buf = gl.createBuffer();
-  gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
   gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
   const loc = gl.getAttribLocation(prog, 'position');
   gl.enableVertexAttribArray(loc);
   gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
   const U = {};
-  ['uA', 'uB', 'uMix', 'uTime', 'uAmt', 'uScrollVel', 'uRes', 'uImg', 'uFocus', 'uMouse', 'uVel'].forEach((n) => { U[n] = gl.getUniformLocation(prog, n); });
-  const mkTex = (unit) => {
-    const t = gl.createTexture();
-    gl.activeTexture(gl.TEXTURE0 + unit);
-    gl.bindTexture(gl.TEXTURE_2D, t);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([2, 4, 11, 255]));
-    return t;
-  };
-  const tex = [mkTex(0), mkTex(1)];
-  gl.uniform1i(U.uA, 0); gl.uniform1i(U.uB, 1);
-  const slot = [-1, -1];
-    const upload = (unit, bmp, idx) => {
-    if (slot[unit] === idx) return;
-    gl.activeTexture(gl.TEXTURE0 + unit);
-    gl.bindTexture(gl.TEXTURE_2D, tex[unit]);
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, bmp);
-    slot[unit] = idx;
-  };
+  ['uTime', 'uAmt', 'uScrollVel', 'uKick', 'uRes', 'uImg', 'uFocus', 'uMouse', 'uVel'].forEach((k) => { U[k] = gl.getUniformLocation(prog, k); });
+  gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
+  for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
   return {
-    kind: 'gl',
-    draw({ a, b, ia, ib, mix, w, h, img, focus, mouse, vel, time, amt, scrollVel }) {
-      if (a) {
-        // keep the slot holding `ia`; reuse the other slot for `ib`
-        if (slot[1] === ia && slot[0] !== ib) { upload(1, a, ia); upload(0, b || a, ib); gl.uniform1i(U.uA, 1); gl.uniform1i(U.uB, 0); }
-        else { upload(0, a, ia); upload(1, b || a, ib); gl.uniform1i(U.uA, 0); gl.uniform1i(U.uB, 1); }
-      }
+    upload(src) { gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, src); },
+    draw({ w, h, img, focus, mouse, vel, time, amt, scrollVel, kick }) {
       gl.viewport(0, 0, w, h);
-      gl.uniform1f(U.uMix, mix);
-      gl.uniform1f(U.uTime, time);
-      gl.uniform1f(U.uAmt, amt);
-      gl.uniform1f(U.uScrollVel, scrollVel);
-      gl.uniform2f(U.uRes, w, h);
-      gl.uniform2f(U.uImg, img[0], img[1]);
+      gl.uniform1f(U.uTime, time); gl.uniform1f(U.uAmt, amt);
+      gl.uniform1f(U.uScrollVel, scrollVel); gl.uniform1f(U.uKick, kick);
+      gl.uniform2f(U.uRes, w, h); gl.uniform2f(U.uImg, img[0], img[1]);
       gl.uniform2f(U.uFocus, focus[0], focus[1]);
-      gl.uniform2f(U.uMouse, mouse[0], mouse[1]);
-      gl.uniform2f(U.uVel, vel[0], vel[1]);
+      gl.uniform2f(U.uMouse, mouse[0], mouse[1]); gl.uniform2f(U.uVel, vel[0], vel[1]);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
     }
   };
 }
 
-function create2D(canvas) {
-  const c = canvas.getContext('2d', { alpha: false });
+/* ---------- shot bar: what is playing, and a way to jump ---------- */
+function shotBar(section, { onJump, onToggle }) {
+  const bar = qs('.reel', section);
+  if (!bar) return null;
+  const segs = qs('.reel__segs', bar), link = qs('.reel__now', bar), btn = qs('.reel__toggle', bar);
+  const kind = qs('[data-reel-kind]', bar), title = qs('[data-reel-title]', bar);
+  segs.innerHTML = reelShots.map((s, i) => `<li style="flex-grow:${(s.end - s.start).toFixed(2)}"><button type="button" data-i="${i}" aria-label="${s.title}（${s.kind}）を表示"><i></i></button></li>`).join('');
+  const buttons = qsa('button', segs), fills = qsa('i', segs);
+  let active = -1;
+  segs.addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) onJump(+b.dataset.i); });
+  btn.addEventListener('click', onToggle);
+  bar.hidden = false;
   return {
-    kind: '2d',
-    draw({ a, w, h, img, focus }) {
-      if (!a) return;
-      const s = Math.max(w / img[0], h / img[1]);
-      const dw = img[0] * s, dh = img[1] * s;
-      c.drawImage(a, (w - dw) * focus[0], (h - dh) * (1 - focus[1]), dw, dh);
-    }
+    set(t) {
+      let i = reelShots.findIndex((s) => t < s.end - 0.001);
+      if (i < 0) i = reelShots.length - 1;
+      if (i !== active) {
+        active = i;
+        const s = reelShots[i];
+        kind.textContent = s.kind; title.textContent = s.title; link.href = s.url;
+        buttons.forEach((b, k) => b.toggleAttribute('aria-current', k === i));
+        fills.forEach((f, k) => { f.style.transform = `scaleX(${k < i ? 1 : 0})`; });
+      }
+      const s = reelShots[i];
+      fills[i].style.transform = `scaleX(${clamp((t - s.start) / (s.end - s.start), 0, 1).toFixed(3)})`;
+    },
+    playing(on) { bar.classList.toggle('is-paused', !on); btn.setAttribute('aria-label', on ? '映像を止める' : '映像を再生する'); }
   };
 }
 
 /* ---------- module ---------- */
-export function init(ctx) {
+export async function init(ctx) {
   const { gsap, ScrollTrigger, reduced, hud, registerLoad, ready, cutIn } = ctx;
   const section = qs('#top.hero');
   if (!section) return;
   const frameEl = qs('.hero__frame', section);
+  const video = qs('.hero__video', section);
   const canvas = qs('.hero__canvas', section);
   const tcEl = qs('[data-hero-tc]', section);
-  const fEl = qs('[data-hero-f]', section);
-  const copy = qs('.hero__copy', section);
   const telops = qsa('[data-telop]', section);
-  const proofs = qsa('[data-telop-proof]', section);
-  const failsafe = () => section.classList.add('is-live');
+  const mobile = window.matchMedia('(max-width: 767px)').matches; // no pin, no WebGL
+  const set = window.matchMedia('(max-width: 599px)').matches ? 'm' : 'd';
 
-  if (reduced || !gsap) { failsafe(); return; }
-
-  const mobile = window.matchMedia('(max-width: 767px)').matches;
-  const set = mobile ? 'm' : 'd';
-  const imgSize = mobile ? [720, 960] : [1440, 810];
-  const focus = mobile ? [0.5, 0.5] : [0.62, 0.5];
-  const store = createStore(set);
-
-  // ---- loading: first frame for the leader, a coarse pass, then everything ----
-  const first = store.decode(0);
-  const last = store.decode(FRAMES - 1);
-  registerLoad(first);
-  const coarse = [];
-  for (let i = 8; i < FRAMES - 1; i += 8) coarse.push(i);
-  const coarseDone = store.queue(coarse, 4);
-  registerLoad(Promise.race([coarseDone, new Promise((r) => setTimeout(r, 1200))]));
-  coarseDone.then(() => {
-    const rest = [];
-    for (let i = 1; i < FRAMES - 1; i++) if (!coarse.includes(i)) rest.push(i);
-    const go = () => store.queue(rest, 4);
-    'requestIdleCallback' in window ? requestIdleCallback(go, { timeout: 800 }) : setTimeout(go, 200);
+  /* ---- video ---- */
+  let wanted = !reduced && !(navigator.connection && navigator.connection.saveData); // user can still press play
+  let visible = true, loaded = false;
+  const source = pickSource(set);
+  const load = async () => { if (loaded) return; loaded = true; video.src = await source; };
+  const sync = async () => {
+    if (wanted && visible && !document.hidden) { await load(); video.play().catch(() => {}); } else if (loaded) video.pause();
+  };
+  const bar = shotBar(section, {
+    onJump: async (i) => { await load(); video.currentTime = reelShots[i].start + 0.02; bar.set(reelShots[i].start + 0.02); kick = 1; dirty = true; section.classList.add('is-playing'); },
+    onToggle: () => { wanted = video.paused; sync(); }
   });
+  video.addEventListener('playing', () => { section.classList.add('is-playing'); bar && bar.playing(true); });
+  video.addEventListener('pause', () => bar && bar.playing(false));
+  new IntersectionObserver(([e]) => { visible = e.isIntersecting; sync(); }).observe(section);
+  document.addEventListener('visibilitychange', sync);
+  if (bar) { bar.set(0); bar.playing(wanted); }
+  registerLoad(new Promise((r) => { video.addEventListener('canplay', r, { once: true }); setTimeout(r, 1300); }));
 
-  // ---- renderer ----
-  let r = null;
-  try { r = mobile ? create2D(canvas) : (createGL(canvas) || create2D(canvas)); }
-  catch (e) { console.warn('[hero] WebGL unavailable, using 2D', e.message); try { r = create2D(canvas); } catch (_) { r = null; } }
-  if (!r) { section.classList.add('no-canvas'); failsafe(); return; }
-
-  let W = 0, H = 0;
-  const size = () => {
-    const rect = frameEl.getBoundingClientRect();
-    const dpr = Math.min(window.devicePixelRatio || 1, r.kind === 'gl' ? 1.5 : 2);
-    W = Math.max(2, Math.round(rect.width * dpr));
-    H = Math.max(2, Math.round(rect.height * dpr));
-    if (canvas.width !== W || canvas.height !== H) { canvas.width = W; canvas.height = H; }
-    dirty = true;
-  };
-
-  // ---- state ----
-  let target = 0, shown = 0, dirty = true;
-  const mouse = [0.7, 0.4], vel = [0, 0];
-  let lastPX = null, lastPY = null, scrollVel = 0, amt = mobile ? 0 : 1;
-  let lastIdx = -1;
-
-  const render = (t) => {
-    shown = lerp(shown, target, 0.35);
-    if (Math.abs(shown - target) < 0.01) shown = target;
-    const f = clamp(shown, 0, FRAMES - 1);
-    const i0 = Math.floor(f);
-    const ia = store.nearest(i0);
-    if (ia < 0) return;
-    const ib = store.frames[Math.min(FRAMES - 1, i0 + 1)] ? Math.min(FRAMES - 1, i0 + 1) : ia;
-    const mix = ia === i0 && ib !== ia ? f - i0 : 0;
-    vel[0] *= 0.9; vel[1] *= 0.9;
-    const lv = ctx.lenis ? ctx.lenis.velocity : 0;
-    scrollVel = lerp(scrollVel, clamp(lv, -40, 40), 0.2);
-    const moving = Math.abs(vel[0]) + Math.abs(vel[1]) > 0.0004 || Math.abs(scrollVel) > 0.05;
-    if (!dirty && !moving && f === lastIdx && r.kind === 'gl') return;
-    if (!dirty && f === lastIdx && r.kind === '2d') return;
-    dirty = false; lastIdx = f;
-    r.draw({ a: store.frames[ia], b: store.frames[ib], ia, ib, mix, w: W, h: H, img: imgSize, focus, mouse, vel, time: t / 1000, amt, scrollVel });
-    const idx = Math.round(f);
-    if (tcEl) tcEl.textContent = timecode((idx / (FRAMES - 1)) * SRC_DURATION * 24);
-    if (fEl) fEl.textContent = `F${String(idx + 1).padStart(3, '0')}/${FRAMES}`;
-  };
-  const rl = ctx.loop(section, render);
-  first.then(() => { dirty = true; rl.start(); });
-  store.frames && setInterval(() => { dirty = true; }, 500); // pick up frames that finish decoding while idle
-
-  if (!mobile) {
+  /* ---- picture ---- */
+  let r = null, W = 0, H = 0, dirty = true, fresh = false, kick = 0;
+  const focus = [0.7, 0.5], mouse = [0.7, 0.4], vel = [0, 0];
+  let lastPX = null, lastPY = null, scrollVel = 0, amt = 1;
+  if (!mobile && !reduced) {
+    try { r = createGL(canvas); } catch (e) { console.warn('[hero] WebGL unavailable, showing the plain video', e.message); }
+  }
+  if (r) {
+    const size = () => {
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      W = canvas.width = Math.max(2, Math.round(frameEl.offsetWidth * dpr));
+      H = canvas.height = Math.max(2, Math.round(frameEl.offsetHeight * dpr));
+      dirty = true;
+    };
+    size();
+    ctx.onResize(size);
+    if ('requestVideoFrameCallback' in video) { const cb = () => { fresh = true; video.requestVideoFrameCallback(cb); }; video.requestVideoFrameCallback(cb); }
+    canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); r = null; section.classList.remove('has-gl'); });
     frameEl.addEventListener('pointermove', (e) => {
       const rect = frameEl.getBoundingClientRect();
       const x = (e.clientX - rect.left) / rect.width, y = 1 - (e.clientY - rect.top) / rect.height;
@@ -266,103 +182,77 @@ export function init(ctx) {
     }, { passive: true });
     frameEl.addEventListener('pointerleave', () => { lastPX = lastPY = null; });
   }
-  size();
-  ctx.onResize(size);
+  ctx.loop(section, (t) => {
+    if (loaded && video.readyState >= 2) {
+      if (bar) bar.set(video.currentTime % reelDuration);
+      if (tcEl) tcEl.textContent = timecode(video.currentTime * FPS, FPS);
+    }
+    if (!r || video.readyState < 2) return;
+    vel[0] *= 0.9; vel[1] *= 0.9; kick *= 0.8;
+    scrollVel = lerp(scrollVel, clamp(ctx.lenis ? ctx.lenis.velocity : 0, -40, 40), 0.2);
+    const newFrame = fresh || !('requestVideoFrameCallback' in video);
+    const moving = Math.abs(vel[0]) + Math.abs(vel[1]) > 0.0004 || Math.abs(scrollVel) > 0.05 || kick > 0.01;
+    if (!newFrame && !dirty && !moving) return;
+    if (newFrame || dirty) r.upload(video);
+    fresh = dirty = false;
+    r.draw({ w: W, h: H, img: SIZE.d, focus, mouse, vel, time: t / 1000, amt, scrollVel, kick });
+    section.classList.add('has-gl');
+  });
 
-  // ---- telops: hidden until cut in ----
+  /* ---- words ---- */
+  if (reduced || !gsap) { section.classList.add('is-live'); return; }
   section.classList.add('is-live'); // drop the CSS pre-hide first so GSAP doesn't parse it into `y`
-  gsap.set([...telops, ...proofs].map((l) => l.firstElementChild), { y: 0, yPercent: 105 });
+  gsap.set(telops.map((l) => l.firstElementChild), { y: 0, yPercent: 105 });
+  ready.then(() => cutIn(telops, { frames: 3, stagger: 0.1 }));
+  if (mobile) return;
 
-  const intro = () => {
-    const tl = gsap.timeline();
-    tl.add(cutIn(telops, { frames: 3, stagger: 0.11 }));
-    return tl;
-  };
-
-  if (mobile) {
-    // no pin on phones: the clip plays once, proof telops land on its beats.
-    ready.then(() => {
-      intro();
-      const beats = [0.3, 0.45, 0.6, 0.75];
-      const state = { f: 0 };
-      first.then(() => gsap.to(state, {
-        f: FRAMES - 1, duration: SRC_DURATION, ease: 'none', delay: 0.2,
-        onUpdate: () => {
-          target = state.f;
-          const p = state.f / (FRAMES - 1);
-          proofs.forEach((el, i) => { if (p >= beats[i] && !el.dataset.in) { el.dataset.in = '1'; cutIn([el], { frames: 3 }); } });
-        }
-      }));
-    });
-    return;
-  }
-
-  // ---- desktop / tablet: pinned scrub ----
-  ready.then(intro);
-  const beats = [0.14, 0.28, 0.42, 0.56]; // proof telops as lower-thirds on the scrub
-  const proofIn = proofs.map(() => false);
-  let copyOut = false;
-  let landing = null; // cached geometry for the drop
+  /* ---- desktop / tablet: the picture leaves for its clip on the timeline ---- */
+  const HOLD = 0.04;
+  const chrome = qsa('.hero__vf, .reel', section);
+  const scrim = qs('.hero__scrim', section);
+  let out = false, landing = null;
   const geo = () => {
     const vw = window.innerWidth, vh = window.innerHeight;
-    const rect = hud.clipRect(section);
-    const tr = rect || { left: vw / 2 - 40, top: vh - 30, width: 80, height: 22 };
-    // stage 1 parks the shot as a thumbnail on the right (clear of the copy), stage 2 drops it into its clip
-    const w1 = Math.min(420, vw * 0.3), h1 = (w1 * vh) / vw;
-    const x1 = vw - w1 - Math.max(24, vw * 0.06);
-    const y1 = vh * 0.48 - h1 / 2;
-    landing = { vw, vh, tr, w1, h1, x1, y1 };
+    const tr = hud.clipRect(section) || { left: vw / 2 - 40, top: vh - 30, width: 80, height: 22 };
+    const w1 = Math.min(520, vw * 0.36), h1 = (w1 * vh) / vw;
+    landing = { vw, vh, tr, w1, h1, x1: vw - w1 - Math.max(24, vw * 0.065), y1: vh * 0.48 - h1 / 2 };
   };
   const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
   const setDrop = (p) => {
-    // p: 0..1 across the drop portion
     if (!landing) geo();
     const { vw, vh, tr, w1, h1, x1, y1 } = landing;
-    let x, y, sx, sy, o = 1;
-    if (p <= 0) { x = 0; y = 0; sx = 1; sy = 1; }
-    else if (p < 0.62) { // stage 1: shot shrinks to a thumbnail above its clip
+    let x = 0, y = 0, sx = 1, sy = 1;
+    if (p > 0 && p < 0.62) { // shot shrinks to a thumbnail, clear of the words
       const t = ease(p / 0.62);
       x = lerp(0, x1, t); y = lerp(0, y1, t); sx = sy = lerp(1, w1 / vw, t);
-    } else { // stage 2: thumbnail drops and squashes into the clip
-      const t = Math.pow((p - 0.62) / 0.38, 2.2);
-      x = lerp(x1, tr.left, t); y = lerp(y1, tr.top, t);
+    } else if (p >= 0.62) { // then drops and squashes into the clip
+      const q = (p - 0.62) / 0.38; // down onto the timeline first, then along it: never across the buttons
+      const t = ease(clamp(q / 0.6, 0, 1)), u = ease(clamp((q - 0.5) / 0.5, 0, 1));
+      x = lerp(x1, tr.left, u); y = lerp(y1, tr.top, t);
       sx = lerp(w1 / vw, tr.width / vw, t); sy = lerp(h1 / vh, tr.height / vh, t);
-      if (p > 0.985) o = 0;
     }
-    gsap.set(frameEl, { x, y, scaleX: sx, scaleY: sy, opacity: o });
+    // the scrim stays until the picture has cleared the words
+    scrim.style.opacity = (1 - clamp((p - 0.4) / 0.16, 0, 1)).toFixed(3);
+    gsap.set(frameEl, { x, y, scaleX: sx, scaleY: sy, opacity: p > 0.985 ? 0 : 1 });
     frameEl.classList.toggle('is-dropping', p > 0);
     const clip = hud.clipEl(section);
     if (clip) clip.classList.toggle('is-landed', p > 0.97);
   };
-
   ScrollTrigger.create({
     trigger: section,
     start: 'top top',
-    end: () => `+=${Math.round(window.innerHeight * 1.8)}`,
-    pin: true,
-    pinSpacing: true,
-    anticipatePin: 1,
-    invalidateOnRefresh: true,
+    end: () => `+=${Math.round(window.innerHeight * 0.95)}`,
+    pin: true, pinSpacing: true, anticipatePin: 1, invalidateOnRefresh: true,
     onRefresh: () => { landing = null; },
-    onUpdate: (self) => {
-      const p = self.progress;
-      target = clamp(p / SCRUB_END, 0, 1) * (FRAMES - 1);
-      beats.forEach((b, i) => {
-        const on = p >= b;
-        if (on !== proofIn[i]) {
-          proofIn[i] = on;
-          gsap.to(proofs[i].firstElementChild, { yPercent: on ? 0 : 105, duration: 3 / 24, ease: 'steps(3)', overwrite: true });
-        }
-      });
-      // the picture leaves, the words stay: scrim lifts so the copy sits on clean black
-      const out = p > SCRUB_END + 0.01;
-      if (out !== copyOut) {
-        copyOut = out;
-        gsap.to(qsa('.hero__scrim, .hero__vf', section), { opacity: out ? 0 : 1, duration: 2 / 24, ease: 'steps(2)', overwrite: true });
-        gsap.to(qs('.hero__scrollcue', section), { opacity: out ? 0 : 1, duration: 0.1, ease: 'none', overwrite: true });
+    onUpdate: ({ progress: p }) => {
+      const now = p > HOLD;
+      if (now !== out) {
+        out = now;
+        section.classList.toggle('is-leaving', out);
+        gsap.to(chrome, { autoAlpha: out ? 0 : 1, duration: 2 / 24, ease: 'steps(2)', overwrite: true });
       }
-      setDrop(clamp((p - (SCRUB_END + 0.02)) / (1 - SCRUB_END - 0.02), 0, 1));
-      amt = 1 - clamp((p - SCRUB_END) * 6, 0, 1) * 0.8;
+      setDrop(clamp((p - HOLD) / (1 - HOLD), 0, 1));
+      amt = out ? 0.2 : 1;
       dirty = true;
     }
   });

@@ -27,9 +27,12 @@
   setTimeout(function () { c.remove('ai-intro'); c.add('ai-failsafe'); }, 6000);
 })(document);
 </script>
-<link rel="stylesheet" href="css/fonts.css?v=onetake-20261111">
-<link rel="stylesheet" href="css/core.css?v=onetake-20261208">
-<link rel="stylesheet" href="css/ai.css?v=onetake-20261213">
+<link rel="preload" as="font" type="font/woff2" href="fonts/sub/zk-900.woff2" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="fonts/sub/zk-500.woff2" crossorigin>
+<link rel="stylesheet" href="css/fonts-core.css?v=pro-20261225">
+<link rel="stylesheet" href="css/fonts.css?v=pro-20261225" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="css/core.css?v=pro-20261225">
+<link rel="stylesheet" href="css/ai.css?v=pro-20261225">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Service","name":"AI広告メディア支援","provider":{"@type":"Organization","name":"ドーガづくり"},"areaServed":"JP","description":"広告用AI動画の企画・制作・媒体別最適化"}</script>
 </head>
 <body class="ai">
@@ -664,10 +667,10 @@
 </div>
 
 <script src="variant-config.js" defer></script>
-<script src="lib/gsap.min.js?v=onetake-20261111" defer></script>
-<script src="lib/ScrollTrigger.min.js?v=onetake-20261111" defer></script>
-<script src="lib/CustomEase.min.js?v=onetake-20261111" defer></script>
-<script src="lib/lenis.min.js?v=onetake-20261111" defer></script>
-<script type="module" src="js/ai.js?v=onetake-20261111"></script>
+<script src="lib/gsap.min.js?v=pro-20261225" defer></script>
+<script src="lib/ScrollTrigger.min.js?v=pro-20261225" defer></script>
+<script src="lib/CustomEase.min.js?v=pro-20261225" defer></script>
+<script src="lib/lenis.min.js?v=pro-20261225" defer></script>
+<script type="module" src="js/ai.js?v=pro-20261225"></script>
 </body>
 </html>

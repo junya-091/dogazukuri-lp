@@ -25,19 +25,18 @@
             try { s = sessionStorage.getItem('dz-leader-seen') === '1'; } catch (e) {}
             if (r) c.add('reduced');
             if (r || s || /[?&]noleader\b/.test(location.search)) c.add('no-leader');
-            if (!r) { // first hero frame (skipped under reduced motion, which shows the static poster)
-                var l = d.createElement('link'), m = matchMedia('(max-width: 767px)').matches;
-                l.rel = 'preload'; l.as = 'fetch'; l.crossOrigin = 'anonymous';
-                l.href = 'assets/hero/seq/' + (m ? 'm' : 'd') + '/001.webp';
-                d.head.appendChild(l);
-            }
             setTimeout(function () { var h = d.getElementById('top'); if (h) h.classList.add('is-live'); }, 4000);
         })(document);
     </script>
-    <link rel="stylesheet" href="css/fonts.css?v=onetake-20261111">
-    <link rel="stylesheet" href="css/core.css?v=onetake-20261225b">
-    <link rel="stylesheet" href="css/home-a.css?v=onetake-20261225b">
-    <link rel="stylesheet" href="css/home-b.css?v=onetake-20261225b">
+    <link rel="preload" as="image" href="assets/reel/poster-d.webp" media="(min-width: 600px)" fetchpriority="high">
+    <link rel="preload" as="image" href="assets/reel/poster-m.webp" media="(max-width: 599px)" fetchpriority="high">
+    <link rel="preload" as="font" type="font/woff2" href="fonts/sub/zk-900.woff2" crossorigin>
+    <link rel="preload" as="font" type="font/woff2" href="fonts/sub/zk-500.woff2" crossorigin>
+    <link rel="stylesheet" href="css/fonts-core.css?v=pro-20261225">
+    <link rel="stylesheet" href="css/fonts.css?v=pro-20261225" media="print" onload="this.media='all'">
+    <link rel="stylesheet" href="css/core.css?v=pro-20261225">
+    <link rel="stylesheet" href="css/home-a.css?v=pro-20261225">
+    <link rel="stylesheet" href="css/home-b.css?v=pro-20261225">
     <script type="application/ld+json">
     {
       "@context": "https://schema.org",
@@ -88,12 +87,12 @@
         </a>
         <nav aria-label="グローバルナビゲーション">
             <ul class="nav__links" id="siteNavLinks">
-                <li><a href="#works">Works</a></li>
-                <li><a href="#services">Create</a></li>
-                <li><a href="#pricing">Price</a></li>
-                <li><a href="#process">Flow</a></li>
+                <li><a href="#works">制作実績</a></li>
+                <li><a href="#services">できること</a></li>
+                <li><a href="#pricing">料金</a></li>
+                <li><a href="#process">流れ</a></li>
                 <li><a href="https://sousakuai-works.pages.dev/" class="nav__aw" target="_blank" rel="noopener">AI作品・受賞歴</a></li>
-                <li><a href="ai-ad-media.html" class="nav__ai"><span class="nav__ai-full">AI広告支援ページを見る</span><span class="nav__ai-short">AI広告支援</span> <span aria-hidden="true">→</span></a></li>
+                <li><a href="ai-ad-media.html" class="nav__ai">AI広告支援</a></li>
                 <li><a href="contact.html" class="btn btn--primary">相談する</a></li>
             </ul>
         </nav>
@@ -102,55 +101,53 @@
     </header>
 
     <nav class="menu" id="siteMenu" aria-label="モバイルメニュー">
-        <a href="#works"><span><small>01</small>Works</span></a>
-        <a href="#services"><span><small>02</small>Create</span></a>
-        <a href="#pricing"><span><small>03</small>Price</span></a>
-        <a href="#process"><span><small>04</small>Flow</span></a>
+        <a href="#works"><span><small>01</small>制作実績</span></a>
+        <a href="#services"><span><small>02</small>できること</span></a>
+        <a href="#pricing"><span><small>03</small>料金</span></a>
+        <a href="#process"><span><small>04</small>流れ</span></a>
         <a href="https://sousakuai-works.pages.dev/" target="_blank" rel="noopener"><span><small>05</small>AI作品・受賞歴</span></a>
         <a href="ai-ad-media.html"><span><small>06</small>AI広告支援</span></a>
         <a href="contact.html" class="menu__cta"><span><small>07</small>相談する</span></a>
     </nav>
 
     <main id="main">
-        <!-- SEC:01 (owner F) -->
+        <!-- SEC:01 (owner F) — showreel of published works, see js/home/hero.js -->
         <section class="hero" id="top" data-clip="オープニング" data-accent="red" aria-labelledby="hero-title">
             <div class="hero__frame" aria-hidden="true">
                 <picture>
-                    <source media="(max-width: 767px)" srcset="assets/hero/seq/m/090.webp" width="720" height="960">
-                    <img class="hero__poster" src="assets/hero/seq/d/090.webp" width="1440" height="810" alt="" decoding="async" fetchpriority="high">
+                    <source media="(max-width: 599px)" srcset="assets/reel/poster-m.webp" width="720" height="960">
+                    <img class="hero__poster" src="assets/reel/poster-d.webp" width="1600" height="900" alt="" decoding="async" fetchpriority="high">
                 </picture>
+                <video class="hero__video" muted playsinline loop preload="none" tabindex="-1" disablepictureinpicture></video>
                 <canvas class="hero__canvas"></canvas>
                 <div class="hero__scrim"></div>
-                <div class="hero__vf">
-                    <div class="hero__safe"><i></i><i></i><i></i><i></i>
-                        <span class="hero__rec">REC</span>
-                        <span class="hero__center"></span>
-                        <span class="hero__tc"><span data-hero-f>F090/90</span><b data-hero-tc>00:00:05:03</b></span>
-                    </div>
-                </div>
+                <div class="hero__vf"><div class="hero__safe"><i></i><i></i><i></i><i></i></div></div>
             </div>
             <div class="hero__copy">
-                <a class="hero__award hero__award--sp" href="https://sousakuai-works.pages.dev/" target="_blank" rel="noopener"><span>AI動画コンテスト <b>2作品受賞</b></span><span class="hero__award-go">作品を見る <span aria-hidden="true">→</span></span></a>
-                <p class="hero__slug" aria-hidden="true"><b>●</b><span>SCENE 01</span><span>TAKE 01</span></p>
                 <h1 id="hero-title" class="hero__title">
-                    <span class="tl" data-telop><span>SNS動画・採用PR・</span></span>
-                    <span class="tl" data-telop><span>AI映像まで。</span></span>
+                    <span class="tl hero__kicker" data-telop><span>SNS動画・採用PR・AI映像</span></span>
                     <span class="tl" data-telop><span>伝わる動画を、</span></span>
-                    <span class="tl tl--accent" data-telop><span><em>企画から</em>制作します。</span></span>
+                    <span class="tl tl--accent" data-telop><span><em>企画から。</em></span></span>
                 </h1>
-                <div class="tl hero__lead-wrap" data-telop><p class="hero__lead">企画・撮影・編集から<span class="nb">SNS運用・AI活用まで、</span><span class="nb">一貫対応します。</span></p></div>
+                <div class="tl hero__lead-wrap" data-telop><p class="hero__lead">企画・撮影・編集から、<span class="nb">SNSの運用まで。</span><span class="nb">まとめてお任せください。</span></p></div>
                 <div class="tl hero__actions-wrap" data-telop><div class="hero__actions">
-                    <a class="btn btn--primary" href="contact.html"><span class="btn__dot" aria-hidden="true"></span>まずは相談する</a>
+                    <a class="btn btn--primary" href="contact.html">まずは相談する</a>
                     <a class="btn btn--ghost" href="#works">制作実績を見る</a>
-                    <a class="hero__award hero__award--pc" href="https://sousakuai-works.pages.dev/" target="_blank" rel="noopener"><span>AI動画コンテスト <b>2作品受賞</b></span><span class="hero__award-go">作品を見る <span aria-hidden="true">→</span></span></a>
                 </div></div>
-                <ul class="hero__proof" aria-label="対応実績">
-                    <li class="tl" data-telop-proof><span><b>900</b>本以上制作</span></li>
-                    <li class="tl" data-telop-proof><span><b>30</b>社以上対応</span></li>
-                    <li class="tl" data-telop-proof><span><b>100</b>万回再生超え</span></li>
+                <ul class="hero__proof" aria-label="これまでの実績">
+                    <li><b>900</b>本以上制作</li>
+                    <li><b>30</b>社以上</li>
+                    <li><a href="https://sousakuai-works.pages.dev/" target="_blank" rel="noopener">AI動画コンテスト<span class="nb">2作品受賞</span></a></li>
                 </ul>
             </div>
-            <p class="hero__scrollcue" aria-hidden="true">スクロールで再生 ↓</p>
+            <div class="reel" hidden>
+                <div class="reel__row">
+                    <a class="reel__now" href="#works" target="_blank" rel="noopener"><small data-reel-kind></small><b data-reel-title></b><span aria-hidden="true">↗</span></a>
+                    <span class="reel__tc" aria-hidden="true" data-hero-tc>00:00:00:00</span>
+                    <button type="button" class="reel__toggle" aria-label="映像を止める"><i aria-hidden="true"></i></button>
+                </div>
+                <ol class="reel__segs" aria-label="映っている作品"></ol>
+            </div>
         </section>
         <!-- /SEC:01 -->
 
@@ -159,17 +156,17 @@
             <div class="stats__stage">
                 <div class="stats__window" aria-hidden="true">
                     <canvas class="stats__canvas"></canvas>
-                    <div class="stats__hole"><span>NEXT CLIP</span><b>選ばれる理由</b></div>
+                    <div class="stats__hole"><b>選ばれる理由</b></div>
                 </div>
                 <div class="stats__layer">
-                    <p class="stats__counter" aria-hidden="true"><b>●</b><span>FRAME COUNTER</span><span data-stats-tc>00:00:00:00</span></p>
+                    <p class="stats__counter" aria-hidden="true"><b>●</b><span data-stats-tc>00:00:00:00</span></p>
                     <h2 id="works-wall-title" class="stats__title">900本以上の動画を、<br>カタチにしてきました。</h2>
                     <dl class="stats__facts">
                         <div class="stats__fact stats__fact--main"><dt>制作本数</dt><dd><b class="t-num">900</b>本以上</dd></div>
                         <div class="stats__fact"><dt>対応社数</dt><dd><b class="t-num">30</b>社以上</dd></div>
                         <div class="stats__fact"><dt>再生回数</dt><dd><b class="t-num">100</b>万回再生超え</dd></div>
                     </dl>
-                    <p class="stats__cta"><a class="btn btn--primary" href="#works"><span class="btn__dot" aria-hidden="true"></span>制作実績を見る</a></p>
+                    <p class="stats__cta"><a class="btn btn--primary" href="#works">制作実績を見る</a></p>
                 </div>
             </div>
         </section>
@@ -185,7 +182,6 @@
                 <div class="reason__track">
                     <article class="reason__panel" data-demo="board" aria-labelledby="reason-h-board">
                         <div class="reason__text">
-                            <p class="reason__tag" aria-hidden="true">STORYBOARD</p>
                             <h3 id="reason-h-board">企画から<span class="nb">相談できる</span></h3>
                             <p>目的とターゲットを整理し、見せ方から設計します。</p>
                         </div>
@@ -237,8 +233,7 @@
                     </article>
                     <article class="reason__panel" data-demo="crop" aria-labelledby="reason-h-crop">
                         <div class="reason__text">
-                            <p class="reason__tag" aria-hidden="true">REFRAME</p>
-                            <h3 id="reason-h-crop">SNSごとに<span class="nb">最適化</span></h3>
+                            <h3 id="reason-h-crop"><span class="nb">SNSごとに</span><span class="nb">最適化</span></h3>
                             <p>投稿先の媒体に合わせて、尺や構成を最適化します。</p>
                         </div>
                         <div class="reason__demo crop">
@@ -258,7 +253,6 @@
                     </article>
                     <article class="reason__panel" data-demo="grade" aria-labelledby="reason-h-grade">
                         <div class="reason__text">
-                            <p class="reason__tag" aria-hidden="true">COLOR GRADE</p>
                             <h3 id="reason-h-grade">撮影も編集も<span class="nb">対応</span></h3>
                             <p>素材支給の編集から、撮影込みまで柔軟に対応します。</p>
                         </div>
@@ -275,7 +269,6 @@
                     </article>
                     <article class="reason__panel" data-demo="gen" aria-labelledby="reason-h-gen">
                         <div class="reason__text">
-                            <p class="reason__tag" aria-hidden="true">GENERATIVE</p>
                             <h3 id="reason-h-gen">AI映像も<span class="nb">活用</span></h3>
                             <p>AI画像・動画・音声やアニメーションも組み合わせます。</p>
                         </div>
@@ -307,11 +300,11 @@
                     <p class="feat__lead">AI動画コンテスト 2作品受賞</p>
                 </div>
                 <div class="feat__grid">
-                    <a class="feat__card " href="https://sousakuai-works.pages.dev/keikoutou-noise/" target="_blank" rel="noopener">
+                    <a class="feat__card" data-preview="fluorescent-noise" href="https://sousakuai-works.pages.dev/keikoutou-noise/" target="_blank" rel="noopener">
                         <span class="feat__pic"><img src="assets/ai-media/thumbs/fluorescent-noise.jpg" width="640" height="360" alt="" loading="lazy" decoding="async"></span>
                         <span class="feat__cap"><small><span class="nb">特別賞｜</span><span class="nb">Agent Creation Cup 2026</span></small><strong>蛍光灯ノイズ</strong></span>
                     </a>
-                    <a class="feat__card " href="https://sousakuai-works.pages.dev/okashina-tomodachi/" target="_blank" rel="noopener">
+                    <a class="feat__card" data-preview="ai-okashina-tomodachi" href="https://sousakuai-works.pages.dev/okashina-tomodachi/" target="_blank" rel="noopener">
                         <span class="feat__pic"><img src="assets/ai-media/thumbs/ai-okashina-tomodachi.jpg" width="640" height="360" alt="" loading="lazy" decoding="async"></span>
                         <span class="feat__cap"><small><span class="nb">優秀賞｜</span><span class="nb">Halloween Creation Cup 2026</span></small><strong>おかしなともだち</strong></span>
                     </a>
@@ -371,7 +364,6 @@
         <!-- SEC:06 (owner H2) -->
         <section class="sec sec-services" id="services" data-clip="依頼できること" data-accent="blue" aria-labelledby="services-title">
             <div class="sw__head">
-                <p class="sw__slug" aria-hidden="true"><span>SWITCHER</span><span>6 INPUTS</span><span>ME 1</span></p>
                 <h2 id="services-title">依頼できること</h2>
                 <p class="sec__lead">企画・撮影・編集・運用まで、<span class="nb">必要な範囲だけ</span><span class="nb">依頼できます。</span></p>
             </div>
@@ -383,7 +375,7 @@
                             <img src="assets/switcher/character-short-360.jpg" data-video="assets/switcher/character-short-360.mp4" alt="" width="360" height="640" loading="lazy" decoding="async">
                             <img src="assets/works/work-short-17.webp" alt="" width="1080" height="1920" loading="lazy" decoding="async">
                         </div>
-                        <p class="service-tag">Short</p><h3>SNSショート動画</h3><p class="sw__desc">TikTok・Instagram・Shorts向けの企画〜運用。</p>
+                        <p class="service-tag">縦型</p><h3>SNSショート動画</h3><p class="sw__desc">TikTok・Instagram・Shorts向けの企画〜運用。</p>
                     </li>
                     <li class="sw__in" data-wipe="d">
                         <div class="sw__mon sw__mon--triple" aria-hidden="true">
@@ -391,23 +383,23 @@
                             <img src="assets/works/work-short-14.webp" alt="" width="1080" height="1920" loading="lazy" decoding="async">
                             <img src="assets/works/work-short-20.webp" alt="" width="1080" height="1920" loading="lazy" decoding="async">
                         </div>
-                        <p class="service-tag">Recruit</p><h3>採用・求人動画</h3><p class="sw__desc">社員インタビュー、職場紹介、採用PR。</p>
+                        <p class="service-tag">採用</p><h3>採用・求人動画</h3><p class="sw__desc">社員インタビュー、職場紹介、採用PR。</p>
                     </li>
                     <li class="sw__in" data-wipe="v">
                         <div class="sw__mon" aria-hidden="true"><img src="assets/switcher/food-sizzle-640.jpg" data-video="assets/switcher/food-sizzle-640.mp4" alt="" width="640" height="360" loading="lazy" decoding="async"></div>
-                        <p class="service-tag">PR</p><h3>企業・店舗PR動画</h3><p class="sw__desc">商品・サービス・店舗紹介、イベント告知。</p>
+                        <p class="service-tag">店舗・企業</p><h3>企業・店舗PR動画</h3><p class="sw__desc">商品・サービス・店舗紹介、イベント告知。</p>
                     </li>
                     <li class="sw__in" data-wipe="box">
                         <div class="sw__mon" aria-hidden="true"><img src="assets/switcher/city-timelapse-640.jpg" data-video="assets/switcher/city-timelapse-640.mp4" alt="" width="640" height="360" loading="lazy" decoding="async"></div>
-                        <p class="service-tag">Edit</p><h3>撮影・編集のみ</h3><p class="sw__desc">素材支給の編集や、撮影のみのご相談。</p>
+                        <p class="service-tag">部分依頼</p><h3>撮影・編集のみ</h3><p class="sw__desc">素材支給の編集や、撮影のみのご相談。</p>
                     </li>
                     <li class="sw__in" data-wipe="barn">
                         <div class="sw__mon" aria-hidden="true"><img src="assets/switcher/fantasy-world-640.jpg" data-video="assets/switcher/fantasy-world-640.mp4" alt="" width="640" height="360" loading="lazy" decoding="async"></div>
-                        <p class="service-tag">AI</p><h3>生成AI × 映像制作</h3><p class="sw__desc">AI画像・動画・音声・アニメーション制作。</p>
+                        <p class="service-tag">生成AI</p><h3>生成AI × 映像制作</h3><p class="sw__desc">AI画像・動画・音声・アニメーション制作。</p>
                     </li>
                     <li class="sw__in" data-wipe="r">
                         <div class="sw__mon" aria-hidden="true"><img src="assets/works/work-wide-06.webp" alt="" width="1280" height="720" loading="lazy" decoding="async"></div>
-                        <p class="service-tag">Live</p><h3>ライブ配信・マルチカメラ</h3><p class="sw__desc">ウェビナー・イベント・セミナーの配信。</p>
+                        <p class="service-tag">配信</p><h3>ライブ配信・マルチカメラ</h3><p class="sw__desc">ウェビナー・イベント・セミナーの配信。</p>
                     </li>
                 </ol>
             </div>
@@ -446,7 +438,6 @@
 
             <div class="pr__plans">
                 <article class="price-card pr__plan" data-plan="light" data-posts="4" data-shoots="1">
-                    <p class="price-label pr__label t-mono">Light</p>
                     <h3>ライトプラン</h3>
                     <p class="price pr__price"><span class="t-num pr__num">¥180,000</span><span class="pr__per"> / 月（税別）</span></p>
                     <p class="pr__unit">1本あたり <strong>¥45,000</strong><span class="pr__tax">（税込 ¥198,000）</span></p>
@@ -459,8 +450,7 @@
                     <a class="btn btn--ink pr__cta" href="contact.html?topic=light">ライトを相談する</a>
                 </article>
                 <article class="price-card featured pr__plan pr__plan--featured" data-plan="standard" data-posts="8" data-shoots="2">
-                    <p class="price-badge pr__badge">いちばん選ばれています</p>
-                    <p class="price-label pr__label t-mono">Standard</p>
+                    <p class="price-badge pr__badge">おすすめ</p>
                     <h3>スタンダードプラン</h3>
                     <p class="price pr__price"><span class="t-num pr__num">¥240,000</span><span class="pr__per"> / 月（税別）</span></p>
                     <p class="pr__unit pr__unit--best">1本あたり <strong>¥30,000</strong><span class="pr__tax">（税込 ¥264,000）</span></p>
@@ -473,7 +463,6 @@
                     <a class="btn btn--primary pr__cta" href="contact.html?topic=standard">スタンダードを相談する</a>
                 </article>
                 <article class="price-card pr__plan" data-plan="premium" data-posts="15" data-shoots="3">
-                    <p class="price-label pr__label t-mono">Premium</p>
                     <h3>プレミアムプラン</h3>
                     <p class="price pr__price"><span class="t-num pr__num">¥360,000</span><span class="pr__per"> / 月（税別）</span></p>
                     <p class="pr__unit">1本あたり <strong>¥24,000</strong><span class="pr__tax">（税込 ¥396,000）</span></p>
@@ -487,7 +476,7 @@
                 </article>
             </div>
             <article class="price-card price-card--wide pr__custom" data-plan="custom">
-                <p class="price-label pr__label t-mono">Spot / Custom</p>
+                <p class="price-label pr__label">単発のご依頼</p>
                 <h3>まとめ制作・その他の映像制作</h3>
                 <p>採用・PRショートは <strong>3本 180,000円〜（1本6万円〜）／6本 330,000円〜（税別）</strong>。単発・AI動画・配信も個別見積。</p>
                 <a class="btn btn--ink pr__cta" href="contact.html?topic=custom">内容を相談する</a>
@@ -521,7 +510,6 @@
                         </div>
                     </figure>
                     <div class="experience3d-card__body xp__body">
-                        <p class="experience3d-card__label t-mono">WALKABLE 3D / 360°</p>
                         <h3 id="experience3d-title">歩ける3D／360°空間体験</h3>
                         <p class="experience3d-card__summary">室内を歩行・俯瞰・360°で体験。間取り図から空間のつながりを確かめられます。</p>
                         <ul class="experience3d-card__features xp__features" aria-label="体験できる内容">
@@ -551,7 +539,7 @@
                                 <img src="assets/signage/signage-large.jpg" alt="店舗の入口に設置され、動画を表示する43インチ大型デジタルサイネージ" width="1536" height="1152" loading="lazy" decoding="async">
                             </picture>
                         </div>
-                        <figcaption class="sg__cap t-mono" aria-hidden="true"><b>SCENE A</b> LARGE / 43"</figcaption>
+                        <figcaption class="sg__cap t-mono" aria-hidden="true">43インチ</figcaption>
                     </figure>
                     <figure class="signage-visual sg__scene sg__scene--mini" data-scene="mini" data-corners="732.2,375.5 920.3,401.7 856.8,778.1 666.6,742.2" data-video="assets/signage/loop-mini.mp4" data-poster="assets/signage/loop-mini.jpg">
                         <div class="sg__photo">
@@ -560,12 +548,12 @@
                                 <img src="assets/signage/signage-mini.jpg" alt="受付カウンターに置かれ、商品やサービスを動画で紹介する持ち運べる動画POP" width="1536" height="1152" loading="lazy" decoding="async">
                             </picture>
                         </div>
-                        <figcaption class="sg__cap t-mono" aria-hidden="true"><b>SCENE B</b> MINI / POP</figcaption>
+                        <figcaption class="sg__cap t-mono" aria-hidden="true">卓上型</figcaption>
                     </figure>
                 </div>
                 <article class="signage-card signage-card--large sg__card sg__card--large" data-scene="large" aria-labelledby="signage-large-title">
                     <div class="signage-card__body">
-                        <p class="signage-label sg__label t-mono">LARGE</p>
+                        <p class="signage-label sg__label">店頭に</p>
                         <h3 id="signage-large-title">43インチ 動画看板</h3>
                         <p class="signage-catch sg__catch">お店の前で、動画が営業してくれる。</p>
                         <p>店舗入口や店頭に置ける大型サイネージ。機器選定から設置・設定・動画制作まで対応します。</p>
@@ -588,7 +576,7 @@
                 </article>
                 <article class="signage-card sg__card sg__card--mini" data-scene="mini" aria-labelledby="signage-mini-title">
                     <div class="signage-card__body">
-                        <p class="signage-label sg__label t-mono">MINI</p>
+                        <p class="signage-label sg__label">卓上に</p>
                         <h3 id="signage-mini-title">持ち運べる動画POP</h3>
                         <p class="signage-catch sg__catch">置くだけで、事業を動画で伝える。</p>
                         <p>受付やレジ横、展示会に置ける小型ディスプレイ。紙では伝えにくい魅力を動画で発信できます。</p>
@@ -633,19 +621,18 @@
                         </div>
                         <div class="slate__row slate__row--dir">
                             <span class="slate__k" aria-hidden="true">DIRECTOR</span>
-                            <h2 id="profile-title" class="slate__v slate__name"><span class="nb">和田隼弥</span>&nbsp;/&nbsp;<span class="nb">ドーガづくり</span></h2>
+                            <h2 id="profile-title" class="slate__v slate__name">和田隼弥</h2>
                         </div>
                         <dl class="profile-list slate__grid">
-                            <div class="slate__cell"><dt class="slate__k">Works</dt><dd class="slate__v">900本以上</dd></div>
-                            <div class="slate__cell"><dt class="slate__k">Clients</dt><dd class="slate__v">30社以上</dd></div>
-                            <div class="slate__cell slate__cell--wide"><dt class="slate__k">Area</dt><dd class="slate__v">関西中心 / 全国オンライン可</dd></div>
+                            <div class="slate__cell"><dt class="slate__k">制作本数</dt><dd class="slate__v">900本以上</dd></div>
+                            <div class="slate__cell"><dt class="slate__k">対応社数</dt><dd class="slate__v">30社以上</dd></div>
+                            <div class="slate__cell slate__cell--wide"><dt class="slate__k">エリア</dt><dd class="slate__v">関西中心 / 全国オンライン可</dd></div>
                         </dl>
                         <div class="slate__foot" aria-hidden="true"><span>SCENE <b>11</b></span><span>TAKE <b>01</b></span><span>ROLL <b>A</b></span><span class="slate__tc">00:00:00:00</span></div>
                     </div>
                 </div>
                 <div class="pfl__copy">
-                    <p class="pfl__kicker t-mono" aria-hidden="true">ROLE — VIDEO CREATOR</p>
-                    <p class="sec__lead pfl__lead">SNS動画・採用PR・AI映像を中心に、企画から撮影・編集・運用まで一貫対応しています。</p>
+                    <p class="sec__lead pfl__lead">奈良を拠点に、採用とSNSの動画を企画から編集まで手がけています。<br>現場で撮る実写も、受賞歴のあるAI映像も、同じ手で仕上げます。</p>
                 </div>
             </div>
         </section>
@@ -701,12 +688,10 @@
                 <h2 id="contact-title">まだ内容が<span class="nb">固まって</span><span class="nb">いなくても</span><br><span class="nb">大丈夫です</span></h2>
                 <p class="sec__lead ct__lead">作りたいイメージや予算感から、<span class="nb">必要な制作範囲を</span><span class="nb">一緒に整理します。</span></p>
                 <div class="contact-actions ct__actions">
-                    <a class="btn btn--primary ct__mail" href="contact.html"><span class="btn__dot" aria-hidden="true"></span>お問い合わせフォームへ</a>
+                    <a class="btn btn--primary ct__mail" href="contact.html">お問い合わせフォームへ</a>
                     <a class="btn btn--ghost ct__sns" href="mailto:j.ajbj4@gmail.com">メールで相談する</a>
-                    <a class="btn btn--ghost ct__sns" href="https://x.com/junnya09" target="_blank" rel="noopener">Xで相談する</a>
-                    <a class="btn btn--ghost ct__sns" href="https://www.instagram.com/junya_movie" target="_blank" rel="noopener">Instagramで相談する</a>
-                    <a class="btn btn--ghost ct__sns" href="https://www.facebook.com/profile.php?id=100086534133767" target="_blank" rel="noopener noreferrer">Facebookで相談する</a>
                 </div>
+                <p class="ct__links">SNSのメッセージでも受け付けています<span class="nb"><a href="https://x.com/junnya09" target="_blank" rel="noopener">X</a><a href="https://www.instagram.com/junya_movie" target="_blank" rel="noopener">Instagram</a><a href="https://www.facebook.com/profile.php?id=100086534133767" target="_blank" rel="noopener noreferrer">Facebook</a></span></p>
             </div>
         </section>
         <!-- /SEC:13 -->
@@ -746,13 +731,12 @@
                         <dd><a href="https://www.facebook.com/profile.php?id=100086534133767" target="_blank" rel="noopener noreferrer">Facebook</a></dd>
                     </dl>
                     <nav aria-label="フッターナビゲーション" class="roll__nav">
-                        <a href="#works">Works</a>
-                        <a href="#services">Create</a>
+                        <a href="#works">制作実績</a>
+                        <a href="#services">できること</a>
                         <a href="https://sousakuai-works.pages.dev/" target="_blank" rel="noopener">AI作品・受賞歴</a>
                         <a href="ai-ad-media.html">AI広告支援ページ</a>
-                        <a href="#pricing">Price</a>
-                        <a href="contact.html">Contact</a>
-                        <a href="https://www.facebook.com/profile.php?id=100086534133767" target="_blank" rel="noopener noreferrer">Facebook</a>
+                        <a href="#pricing">料金</a>
+                        <a href="contact.html">お問い合わせ</a>
                     </nav>
                     <p class="roll__end t-mincho" aria-hidden="true">終</p>
                     <p class="roll__copy t-dim">&copy; 2026 ドーガづくり. All rights reserved.</p>
@@ -769,12 +753,12 @@
     <nav class="hud" aria-label="ページのタイムライン"></nav>
 
     <script src="variant-config.js" defer></script>
-    <script src="lib/gsap.min.js?v=onetake-20261111" defer></script>
-    <script src="lib/ScrollTrigger.min.js?v=onetake-20261111" defer></script>
-    <script src="lib/Flip.min.js?v=onetake-20261111" defer></script>
-    <script src="lib/SplitText.min.js?v=onetake-20261111" defer></script>
-    <script src="lib/CustomEase.min.js?v=onetake-20261111" defer></script>
-    <script src="lib/lenis.min.js?v=onetake-20261111" defer></script>
-    <script type="module" src="js/home.js?v=onetake-20261111"></script>
+    <script src="lib/gsap.min.js?v=pro-20261225" defer></script>
+    <script src="lib/ScrollTrigger.min.js?v=pro-20261225" defer></script>
+    <script src="lib/Flip.min.js?v=pro-20261225" defer></script>
+    <script src="lib/SplitText.min.js?v=pro-20261225" defer></script>
+    <script src="lib/CustomEase.min.js?v=pro-20261225" defer></script>
+    <script src="lib/lenis.min.js?v=pro-20261225" defer></script>
+    <script type="module" src="js/home.js?v=pro-20261225"></script>
 </body>
 </html>

@@ -14,6 +14,8 @@ import { qs, qsa } from '../core.js';
 import { filteredWorks, categoriesFor, categoryLabels, hasVideoUrl, initialVisibleCount, loadMoreStep, worksListUrl } from '../data/works.js';
 
 const thumb = (item, size) => item.image.replace(/^assets\/works\//, 'assets/works/thumb/').replace(/\.(jpe?g|png)$/i, `-${size}.webp`);
+/** Works with a short silent cut in assets/works/preview (scripts/build-previews.sh). */
+const PREVIEWS = new Set(['ai-okashina-tomodachi', 'ai-laundromat', 'ai-monday-dance', 'ai-wan3-battle', 'ai-contact-error', 'ai-whiteboard', 'ai-beat-delivery', 'ai-sibling-vlog', 'ai-kidoku', 'ai-kannai', 'wide-01', 'fluorescent-noise']);
 const AR = { wide: 16 / 9, short: 9 / 16 };
 
 /** Priority works (variant workPriorityIds) come first as their own interleaved block, then the rest. */
@@ -87,14 +89,39 @@ export function init(ctx) {
       `<span class="works__shine" aria-hidden="true"></span></span>` +
       `<span class="works__cap"><span class="works__edge" aria-hidden="true"><b data-edge></b><i>${item.aspect === 'short' ? '9:16' : '16:9'}</i><i>${plat}</i></span>` +
       `<h3 class="works__name"></h3><span class="sr-only"></span></span>`;
-    qs('.works__name', a).textContent = item.title;
+    qs('.works__name', a).textContent = item.title.replace(/[\p{Extended_Pictographic}\uFE0F]/gu, '').trim();
     qs('.sr-only', a).textContent = `（${cats}）${yt ? '動画を再生' : '新しいタブで開く'}`;
     const img = qs('img', a);
     img.addEventListener('error', () => { if (!img.dataset.fb) { img.dataset.fb = '1'; img.removeAttribute('srcset'); img.src = item.image; } });
     a.addEventListener('click', (e) => onPlay(e, a, item, yt));
     if (anim && !isTouch) tilt(a);
+    if (PREVIEWS.has(item.id)) preview(a, qs('.works__pic', a), item.id);
     return a;
   };
+
+  /* ---------- the work itself moves: on hover (mouse) or while centred (touch) ---------- */
+  const calm = reduced || !!(navigator.connection && navigator.connection.saveData);
+  const centred = isTouch && !calm ? new IntersectionObserver((es) => es.forEach((e) => e.target.dispatchEvent(new CustomEvent(e.isIntersecting ? 'dz:play' : 'dz:stop'))), { rootMargin: '-34% 0px -34% 0px' }) : null;
+  const preview = (card, host, id) => {
+    if (calm) return;
+    let v = null, on = false;
+    const play = () => {
+      on = true;
+      if (!v) {
+        v = document.createElement('video');
+        Object.assign(v, { muted: true, loop: true, playsInline: true, preload: 'auto', src: `assets/works/preview/${id}.mp4` });
+        v.className = 'works__clip'; v.setAttribute('aria-hidden', 'true'); v.tabIndex = -1;
+        v.addEventListener('playing', () => { if (on) v.classList.add('is-on'); });
+        host.appendChild(v);
+      }
+      v.play().catch(() => {});
+    };
+    const stop = () => { on = false; if (v) { v.classList.remove('is-on'); v.pause(); } };
+    if (centred) { card.addEventListener('dz:play', play); card.addEventListener('dz:stop', stop); centred.observe(card); return; }
+    card.addEventListener('pointerenter', play); card.addEventListener('pointerleave', stop);
+    card.addEventListener('focus', play); card.addEventListener('blur', stop);
+  };
+  qsa('[data-preview]', section).forEach((c) => preview(c, qs('.feat__pic', c), c.dataset.preview));
 
   /* ---------- hover: 3D tilt + inner parallax ---------- */
   const tilt = (a) => {
@@ -221,6 +248,14 @@ export function init(ctx) {
     return { pos, height: Math.max(0, y - gy), stripYs, cap };
   };
 
+  const fullRows = (list) => {
+    const { pos } = compute(list);
+    const W = sheet.clientWidth, end = pos.get(list[list.length - 1].id);
+    if (end.x + end.w > W - 4) return list;
+    const cut = list.filter((i) => pos.get(i.id).row !== end.row);
+    return cut.length ? cut : list;
+  };
+
   /* ---------- render ---------- */
   const apply = (el, p, cap) => { el.style.left = `${p.x}px`; el.style.top = `${p.y}px`; el.style.width = `${p.w}px`; el.style.setProperty('--fh', `${p.h}px`); el.style.height = `${p.h + cap}px`; };
   const setStrips = (ys) => {
@@ -245,8 +280,9 @@ export function init(ctx) {
   }, { rootMargin: '0px 0px -8% 0px' }) : null;
 
   const render = (animate) => {
-    const list = arrange(filteredWorks(filter)).slice(0, visible);
     const total = filteredWorks(filter).length;
+    let list = arrange(filteredWorks(filter)).slice(0, visible);
+    if (total > visible) list = fullRows(list); // no half-empty row while there is more to show
     const ids = new Set(list.map((i) => i.id));
     const { pos, height, stripYs, cap } = compute(list);
     // leaving frames under-expose and drop out

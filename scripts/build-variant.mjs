@@ -69,8 +69,8 @@ try {
 } catch (error) {
   if (error.code !== 'ENOENT') throw error;
 }
-// ONE TAKE layout: the home page needs its self-hosted libs, fonts, modules and hero frames.
-for (const required of ['css/core.css', 'css/fonts.css', 'js/core.js', 'js/home.js', 'js/data/works.js', 'lib/gsap.min.js', 'lib/ScrollTrigger.min.js', 'lib/lenis.min.js', 'assets/hero/seq/d/001.webp', 'assets/hero/seq/d/090.webp', 'assets/hero/seq/m/001.webp', 'assets/hero/seq/m/090.webp']) {
+// ONE TAKE layout: the home page needs its self-hosted libs, fonts, modules and showreel.
+for (const required of ['css/core.css', 'css/fonts.css', 'js/core.js', 'js/home.js', 'js/data/works.js', 'lib/gsap.min.js', 'lib/ScrollTrigger.min.js', 'lib/lenis.min.js', 'js/data/reel.js', 'assets/reel/reel-d.mp4', 'assets/reel/reel-d-av1.mp4', 'assets/reel/reel-m.mp4', 'assets/reel/reel-m-av1.mp4', 'assets/reel/poster-d.webp', 'assets/reel/poster-m.webp']) {
   try { await lstat(join(root, required)); } catch { fail(`required file missing: ${required}`); }
 }
 if (process.exitCode) process.exit();
@@ -83,9 +83,8 @@ for (const entry of await readdir(root, { withFileTypes: true })) {
   await cp(join(root, entry.name), join(dist, entry.name), { recursive: true });
 }
 
-for (const excludedHeroAsset of ['assets/hero/hero-motion.mp4', 'assets/hero/hero-motion_4k60.mp4']) {
-  await rm(join(dist, excludedHeroAsset), { force: true });
-}
+// The old illustrator hero (assets/hero) is kept in git only; the home page now plays assets/reel.
+await rm(join(dist, 'assets/hero'), { recursive: true, force: true });
 
 const publicPages = ['index.html', 'ai-ad-media.html', 'contact.html'];
 for (const page of publicPages) {

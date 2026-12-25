@@ -345,10 +345,14 @@ function setupHud() {
     max = Math.max(1, root.scrollHeight - vh);
     hud.clips.forEach((c, i) => { c.start = i === 0 ? 0 : clamp(docTop(c.section) - vh * 0.5, 0, max); });
     hud.clips.forEach((c, i) => { c.end = i < hud.clips.length - 1 ? hud.clips[i + 1].start : max; });
-    if (clipsWrap) hud.clips.forEach((c) => {
-      c.el.style.left = `${(c.start / max) * 100}%`;
-      c.el.style.width = `${Math.max(0, (c.end - c.start) / max) * 100}%`;
-    });
+    if (clipsWrap) {
+      hud.clips.forEach((c) => {
+        c.el.style.left = `${(c.start / max) * 100}%`;
+        c.el.style.width = `${Math.max(0, (c.end - c.start) / max) * 100}%`;
+      });
+      const tight = hud.clips.map((c) => c.el.scrollWidth > c.el.clientWidth + 1);
+      hud.clips.forEach((c, i) => c.el.classList.toggle('is-tight', tight[i]));
+    }
     update();
   };
   const update = () => {

@@ -24,5 +24,5 @@ const order = [
   'contact'      // SEC 13  H2 (+ footer end-roll)
 ];
 
-await runModules(ctx, order.map((name) => [name, () => import(`./home/${name}.js?v=onetake-20261111`)]));
+await runModules(ctx, order.map((name) => [name, () => import(`./home/${name}.js?v=pro-20261225`)]));
 finalize();

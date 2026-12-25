@@ -293,7 +293,7 @@
 .pr__plan--featured { background: #fffbe0; }
 .pr__plan--featured.is-selected { background: #fff8c7; }
 .pr__badge { position: absolute; left: -1px; right: -1px; top: -1.5px; transform: translateY(-100%); padding: 6px 12px; background: var(--bars-yellow); color: var(--ink); font-weight: 900; font-size: .9rem; letter-spacing: .02em; text-align: center; border: 1.5px solid var(--ink); border-bottom: 0; }
-.pr__label { font-size: .7rem; letter-spacing: .16em; color: #5d5d64; }
+.pr__label { font-size: .88rem; font-weight: 700; color: #5d5d64; }
 .pr__plan h3 { margin-top: 6px; font-size: clamp(1.3rem, 1.8vw, 1.7rem); }
 .pr__price { margin-top: 14px; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
 .pr__num { font-size: clamp(2.8rem, 4.1vw, 4.4rem); line-height: .86; letter-spacing: -.01em; color: var(--ink); }
@@ -570,6 +570,9 @@
 .ct__mail span.btn__dot { animation: none; }
 .js:not(.reduced) .ct__mail .btn__dot { animation: rec 1s steps(1) infinite; }
 .ct__sns { --btn-line: rgba(255,255,255,.5); }
+.ct__links { margin-top: 26px; font-size: .92rem; color: rgba(245,245,242,.82); }
+.ct__links a { margin-left: 1.2em; font-weight: 700; color: var(--chalk); }
+@media (max-width: 767px) { .ct__links a:first-child { margin-left: 0; } }
 /* entrance: bars rise in a vertical wipe, then the title panel mattes open */
 .js:not(.reduced) .sec-contact:not(.is-on) .bars__top i,
 .js:not(.reduced) .sec-contact:not(.is-on) .bars__mid i,

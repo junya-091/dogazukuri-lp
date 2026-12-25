@@ -170,7 +170,7 @@ export function init(ctx) {
     seam.setAttribute('aria-hidden', 'true');
     const tabs = document.createElement('div');
     tabs.className = 'sg__tabs';
-    tabs.innerHTML = '<button type="button" data-go="large" aria-current="true">A — LARGE</button><button type="button" data-go="mini" aria-current="false">B — MINI</button>';
+    tabs.innerHTML = '<button type="button" data-go="large" aria-current="true">店頭</button><button type="button" data-go="mini" aria-current="false">卓上</button>';
     stage.append(seam, tabs);
     let miniLocked = false;
     const setWipe = (p) => {

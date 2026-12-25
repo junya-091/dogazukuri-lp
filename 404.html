@@ -7,8 +7,11 @@
     <meta name="robots" content="noindex">
     <meta name="theme-color" content="#000000">
     <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-    <link rel="stylesheet" href="/css/fonts.css?v=onetake-20261111">
-    <link rel="stylesheet" href="/css/core.css?v=onetake-20261208">
+    <link rel="preload" as="font" type="font/woff2" href="/fonts/sub/zk-900.woff2" crossorigin>
+    <link rel="preload" as="font" type="font/woff2" href="/fonts/sub/zk-500.woff2" crossorigin>
+    <link rel="stylesheet" href="/css/fonts-core.css?v=pro-20261225">
+    <link rel="stylesheet" href="/css/fonts.css?v=pro-20261225" media="print" onload="this.media='all'">
+    <link rel="stylesheet" href="/css/core.css?v=pro-20261225">
     <style>
         .ns { position: relative; min-height: 100vh; min-height: 100svh; display: grid; place-items: center; padding: 48px var(--gutter); overflow: hidden; background: #000; }
         .ns__bars { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(7, 1fr); opacity: .16; }
@@ -37,7 +40,7 @@
             <h1>お探しのページが見つかりません</h1>
             <p>URLが変わったか、ページが削除された可能性があります。<br>トップページから目的のページを探してください。</p>
             <div class="ns__actions">
-                <a class="btn btn--primary" href="/"><span class="btn__dot" aria-hidden="true"></span>トップページへ</a>
+                <a class="btn btn--primary" href="/">トップページへ</a>
                 <a class="btn btn--ghost" href="/contact.html">お問い合わせ</a>
             </div>
         </div>

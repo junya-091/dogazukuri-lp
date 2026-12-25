@@ -17,8 +17,11 @@
     <meta name="theme-color" content="#000000">
     <link rel="icon" href="favicon.svg" type="image/svg+xml">
     <script>document.documentElement.classList.add('cjs');</script>
-    <link rel="stylesheet" href="css/fonts.css?v=onetake-20261111">
-    <link rel="stylesheet" href="css/core.css?v=onetake-20261208">
+    <link rel="preload" as="font" type="font/woff2" href="fonts/sub/zk-900.woff2" crossorigin>
+    <link rel="preload" as="font" type="font/woff2" href="fonts/sub/zk-500.woff2" crossorigin>
+    <link rel="stylesheet" href="css/fonts-core.css?v=pro-20261225">
+    <link rel="stylesheet" href="css/fonts.css?v=pro-20261225" media="print" onload="this.media='all'">
+    <link rel="stylesheet" href="css/core.css?v=pro-20261225">
     <link rel="stylesheet" href="css/contact.css?v=20261208g">
     <script type="application/ld+json">{"@context":"https://schema.org","@type":"ContactPage","name":"お問い合わせ | ドーガづくり","url":"https://junya-091.github.io/dogazukuri-lp/contact.html","about":{"@type":"Organization","name":"ドーガづくり"}}</script>
 </head>
@@ -35,11 +38,11 @@
         </a>
         <nav aria-label="グローバルナビゲーション">
             <ul class="nav__links">
-                <li><a href="index.html#works">Works</a></li>
-                <li><a href="index.html#services">Create</a></li>
-                <li><a href="index.html#pricing">Price</a></li>
-                <li><a href="index.html#process">Flow</a></li>
-                <li><a href="ai-ad-media.html" class="nav__ai"><span class="nav__ai-full">AI広告支援ページを見る</span><span class="nav__ai-short">AI広告支援</span> <span aria-hidden="true">→</span></a></li>
+                <li><a href="index.html#works">制作実績</a></li>
+                <li><a href="index.html#services">できること</a></li>
+                <li><a href="index.html#pricing">料金</a></li>
+                <li><a href="index.html#process">流れ</a></li>
+                <li><a href="ai-ad-media.html" class="nav__ai">AI広告支援</a></li>
                 <li><a href="#cs-form" class="btn btn--primary" aria-current="page">相談する</a></li>
             </ul>
         </nav>
@@ -48,10 +51,10 @@
 
     <nav class="menu" id="siteMenu" aria-label="モバイルメニュー">
         <a href="index.html"><span><small>00</small>トップ</span></a>
-        <a href="index.html#works"><span><small>01</small>Works</span></a>
-        <a href="index.html#services"><span><small>02</small>Create</span></a>
-        <a href="index.html#pricing"><span><small>03</small>Price</span></a>
-        <a href="index.html#process"><span><small>04</small>Flow</span></a>
+        <a href="index.html#works"><span><small>01</small>制作実績</span></a>
+        <a href="index.html#services"><span><small>02</small>できること</span></a>
+        <a href="index.html#pricing"><span><small>03</small>料金</span></a>
+        <a href="index.html#process"><span><small>04</small>流れ</span></a>
         <a href="ai-ad-media.html"><span><small>05</small>AI広告支援</span></a>
         <a href="#cs-form" class="menu__cta"><span><small>06</small>相談する</span></a>
     </nav>
@@ -171,7 +174,7 @@
             </div>
 
             <div class="cs__submit">
-                <button class="btn btn--primary" type="submit"><span class="btn__dot" aria-hidden="true"></span>メールで送る</button>
+                <button class="btn btn--primary" type="submit">メールで送る</button>
                 <button class="btn btn--ghost" type="button" id="cs-copy">コピーしてDMで送る</button>
                 <p class="cs__note" id="cs-privacy">メールアプリが開きます。自動で送信はされません。</p>
             </div>
