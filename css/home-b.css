@@ -230,12 +230,7 @@
 .pr__head { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 28em); gap: 20px clamp(28px, 4.5vw, 80px); align-items: end; margin-bottom: clamp(36px, 4.8vw, 64px); }
 .pr__head h2 { font-size: clamp(2.4rem, 6vw, 6.2rem); line-height: 1.02; letter-spacing: -.04em; }
 .pr__head .sec__lead { color: #2b2b30; }
-.pr__banner { display: flex; flex-wrap: wrap; align-items: center; gap: 12px clamp(20px, 3vw, 44px); margin: 0 calc(-1 * var(--gutter)); padding: clamp(22px, 2.8vw, 34px) var(--gutter); background: var(--ink); color: var(--chalk); font-size: 1rem; line-height: 1.8; }
-.pr__banner strong { flex: none; }
-.pr__zero { display: inline-block; padding: .06em .32em .1em; background: var(--bars-yellow); color: var(--ink); font-weight: 900; font-size: clamp(1.7rem, 3.2vw, 2.9rem); line-height: 1.1; letter-spacing: -.02em; }
-.pr__perk { display: inline-block; padding: .24em .68em .28em; background: var(--bars-yellow); color: var(--ink); font-weight: 900; font-size: clamp(.95rem, 1.3vw, 1.15rem); line-height: 1.2; letter-spacing: .04em; }
-.pr__banner-text { flex: 1 1 26em; }
-.pr__common { margin-top: 26px; padding-left: 16px; border-left: 4px solid var(--ink); font-weight: 700; font-size: .96rem; line-height: 1.75; }
+.pr__common { padding-left: 16px; border-left: 4px solid var(--ink); font-weight: 700; font-size: .96rem; line-height: 1.75; }
 
 /* calendar band (built by JS) */
 .pr__cal { display: none; }
@@ -539,7 +534,7 @@
 /* ==========================================================================
    13 CONTACT — SMPTE bars → END ROLL
    ========================================================================== */
-.sec-contact { position: relative; min-height: 100vh; min-height: 100svh; display: grid; place-items: center; overflow: hidden; padding-block: clamp(90px, 12vh, 140px); background: #000; isolation: isolate; }
+.sec-contact { position: relative; min-height: 100vh; min-height: 100svh; display: grid; grid-template-columns: minmax(0, 1fr); place-items: center; overflow: hidden; padding-block: clamp(90px, 12vh, 140px); background: #000; isolation: isolate; }
 .bars { position: absolute; inset: 0; z-index: -1; display: grid; grid-template-rows: 67fr 8fr 25fr; }
 .bars > div { display: grid; grid-template-columns: repeat(7, 1fr); }
 .bars i { display: block; }
@@ -579,8 +574,8 @@
 @media (max-width: 767px) {
   .sec-contact { min-height: 0; padding-block: 116px 120px; }
   .bars { grid-template-rows: 60fr 8fr 32fr; }
-  .ct__panel h2 { font-size: clamp(1.9rem, 8.4vw, 2.6rem); }
-  .ct__actions .btn { flex: 1 1 100%; }
+  .ct__panel h2 { font-size: clamp(1.6rem, 8vw, 2.6rem); }
+  .ct__actions .btn { flex: 1 1 100%; padding-inline: .8em; }
 }
 
 /* end roll */

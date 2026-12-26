@@ -229,7 +229,7 @@ main { display: block; }
 .brand { display: inline-flex; align-items: center; gap: 12px; text-decoration: none; flex: none; white-space: nowrap; }
 .brand__mark { width: 38px; height: 38px; flex: none; transition: width .45s var(--ease-cut), height .45s var(--ease-cut); }
 .nav.is-compact .brand__mark { width: 30px; height: 30px; }
-.brand__name { font-weight: 900; font-size: 1.05rem; letter-spacing: .04em; line-height: 1; }
+.brand__name { display: block; font-weight: 900; font-size: 1.05rem; letter-spacing: .04em; line-height: 1; }
 .brand__sub { display: block; margin-top: 5px; font-family: var(--font-mono); font-size: .56rem; letter-spacing: .26em; color: var(--dim); line-height: 1; }
 .nav__links { display: flex; align-items: center; gap: clamp(14px, 2vw, 32px); }
 .nav__links a { position: relative; text-decoration: none; font-weight: 700; font-size: .88rem; letter-spacing: .04em; padding: 8px 0; white-space: nowrap; }
@@ -289,8 +289,8 @@ body.menu-open .nav { background: var(--screen-black); }
 @media (max-width: 767px) {
   :root { --nav-h: 60px; }
   .nav.is-compact { height: 52px; }
-  .sticky-cta { display: block; transition: transform .35s var(--ease-cut); }
-  .sticky-cta.is-hidden { transform: translateY(calc(100% + 24px)); }
+  .sticky-cta { display: block; transition: transform .35s var(--ease-cut), visibility 0s; }
+  .sticky-cta.is-hidden { transform: translateY(calc(100% + 24px)); visibility: hidden; transition: transform .35s var(--ease-cut), visibility 0s .35s; } /* iOS 26 Safari paints below the viewport, behind its floating toolbar: moving it down is not enough */
 }
 
 /* ---------- 8. Timeline HUD (desktop/tablet, >=768px) ---------- */

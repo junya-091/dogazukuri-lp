@@ -11,5 +11,5 @@ const ctx = boot();
 
 const order = ['intro', 'hud', 'hero', 'latent', 'strip', 'queue', 'graph', 'chat', 'contact'];
 
-await runModules(ctx, order.map((name) => [name, () => import(`./ai/${name}.js?v=flow-20261226`)]));
+await runModules(ctx, order.map((name) => [name, () => import(`./ai/${name}.js?v=fix-20261227`)]));
 finalize();

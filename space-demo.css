@@ -271,6 +271,8 @@ kbd {
   .sd-nav__cta-long { display: none; }
   .sd-app { padding-top: calc(52px + 16px); }
   .sd-head { flex-direction: column; align-items: flex-start; gap: 12px; }
+  .sd-status { max-width: 100%; white-space: normal; border-radius: 18px; }
+  .sd-status::before { flex: none; }
   .sd-head__lead { font-size: .88rem; }
   /* no aspect-ratio here: with a max-height it would also cap the width and squeeze the view to the left */
   .sd-viewport { height: max(280px, min(calc((100vw - 2 * var(--gutter)) * 1.2), 72svh)); }
@@ -324,4 +326,8 @@ kbd {
 }
 @container frame (max-height: 320px) {
   .vf__hdg { display: none; }
+}
+@media (max-width: 359px) {
+  .sd-aspect { gap: 4px; }
+  .sd-aspect button { padding-inline: 5px; }
 }
