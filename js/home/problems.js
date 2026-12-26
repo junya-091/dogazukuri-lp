@@ -3,7 +3,7 @@
    The worries are set as dialogue on a script page. As each scene scrolls up,
    a red pen marks it — circle (S#1), double strike (S#2), wavy underline (S#3) —
    then an arrow runs into the margin and the fix is hand-written there, letter
-   by letter (Zen Kurenaido). All strokes are SVG paths scrubbed by scroll.
+   by letter (Zen Kurenaido). All strokes are SVG paths; each scene is written once, when it comes on screen.
    ========================================================================== */
 import { qs, qsa } from '../core.js';
 
@@ -125,14 +125,14 @@ export function init(ctx) {
     tls.forEach((t) => { t.scrollTrigger && t.scrollTrigger.kill(); t.kill(); });
     tls = built.map((b) => {
       const tl = gsap.timeline({
-        scrollTrigger: { trigger: b.scene, start: 'top 76%', end: () => (ctx.isMobile() ? 'bottom 55%' : 'top 22%'), scrub: 0.6, invalidateOnRefresh: true }
+        scrollTrigger: { trigger: b.scene, start: 'top 74%', once: true }
       });
       gsap.set(b.chars, { opacity: 0 });
       gsap.set(b.paths.mark.concat(b.paths.arrow), { strokeDashoffset: 1 });
       tl.to(b.paths.mark, { strokeDashoffset: 0, duration: 0.3, ease: 'power1.inOut', stagger: 0.1 })
         .to(b.paths.arrow[0], { strokeDashoffset: 0, duration: 0.22, ease: 'power1.in' })
         .to(b.paths.arrow[1], { strokeDashoffset: 0, duration: 0.06, ease: 'none' })
-        .to(b.chars, { opacity: 1, duration: 0.02, stagger: 0.012, ease: 'none' }, '>-0.02');
+        .to(b.chars, { opacity: 1, duration: 0.02, stagger: 0.03, ease: 'none' }, '>-0.02');
       return tl;
     });
     if (stamp) {

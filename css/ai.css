@@ -262,7 +262,7 @@
 
 @media (min-width: 1024px) {
   .lat.is-live .lat__pin {
-    height: 100vh; padding: calc(var(--nav-h) + 28px) var(--gutter) calc(var(--hud-h) + 28px);
+    height: calc(100vh - var(--nav-h)); min-height: 600px; padding: 36px var(--gutter) calc(var(--hud-h) + 28px);
     grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); grid-template-rows: auto 1fr; gap: 24px clamp(32px, 4vw, 72px);
   }
   .lat.is-live .lat__head { grid-column: 1; grid-row: 1; }

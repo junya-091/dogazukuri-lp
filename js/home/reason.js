@@ -1,8 +1,9 @@
 /* ==========================================================================
    SEC 03 選ばれる理由 #reason — whip-pan (owner: H1)
-   Desktop/tablet: the four panels sit on a horizontal dolly track that pins and
-   whips from panel to panel (hold → fast quintic pan with horizontal motion
-   blur → hold). Every panel carries a hands-on demo:
+   Desktop/tablet: the four panels sit on a horizontal dolly track that whips to
+   the next panel by itself while it is on screen; the tabs jump, the button
+   pauses, and touching a demo holds the current panel. Scrolling is never
+   captured. Every panel carries a hands-on demo:
      board  — storyboard wiped into the finished shot (click a cut to replay)
      crop   — 9:16 / 1:1 / 16:9 reframe over one shot (drag / buttons)
      grade  — LOG ⇄ graded wipe (drag / range input)
@@ -20,17 +21,18 @@ function boardDemo(el, ctx) {
   const set = (cut, v) => cut.style.setProperty('--w', `${v}%`);
   cuts.forEach((c) => set(c, rest(c)));
   if (reduced || !gsap) return { activate() {}, deactivate() {} };
+  const running = new Map();
   const play = (cut, delay = 0) => {
     const o = { v: 100 };
-    gsap.killTweensOf(cut);
+    if (running.has(cut)) running.get(cut).kill();
     set(cut, 100);
-    return gsap.timeline({ delay, onUpdate: () => set(cut, o.v) })
+    const tl = gsap.timeline({ delay, onUpdate: () => set(cut, o.v) })
       .to(o, { v: 0, duration: 1.1, ease: 'cut' }, 0.35)
       .to(o, { v: rest(cut), duration: 0.8, ease: 'cut' }, '+=0.45');
+    running.set(cut, tl);
   };
-  let done = false;
   cuts.forEach((c) => { set(c, 100); c.addEventListener('click', () => play(c)); });
-  return { activate() { if (done) return; done = true; cuts.forEach((c, i) => play(c, 0.1 + i * 0.4)); }, deactivate() {} };
+  return { activate() { cuts.forEach((c, i) => play(c, 0.1 + i * 0.4)); }, deactivate() {} };
 }
 
 function cropDemo(el, ctx) {
@@ -100,16 +102,17 @@ function gradeDemo(el, ctx) {
   const { gsap, reduced } = ctx;
   const stage = qs('.grade__stage', el);
   const range = qs('.grade__range', el);
-  let touched = false, shown = false;
+  let touched = false, sweep = null;
   const set = (v) => { stage.style.setProperty('--x', `${v}%`); };
   range.addEventListener('input', () => { touched = true; set(range.value); });
   range.addEventListener('pointerdown', () => { touched = true; });
   return {
     activate() {
-      if (shown || reduced || touched) return; shown = true;
+      if (reduced || touched) return;
+      if (sweep) sweep.kill();
       // one demonstrative sweep so the wipe reads as draggable
       const o = { v: 50 };
-      gsap.timeline({ delay: 0.25 })
+      sweep = gsap.timeline({ delay: 0.25 })
         .to(o, { v: 16, duration: 0.7, ease: 'cut', onUpdate: () => !touched && (set(o.v), range.value = o.v) })
         .to(o, { v: 82, duration: 0.9, ease: 'cut', onUpdate: () => !touched && (set(o.v), range.value = o.v) })
         .to(o, { v: 50, duration: 0.6, ease: 'cut', onUpdate: () => !touched && (set(o.v), range.value = o.v) });
@@ -217,7 +220,6 @@ export function init(ctx) {
   const viewport = qs('.reason__viewport', section);
   const track = qs('.reason__track', section);
   const panels = qsa('.reason__panel', section);
-  const ticks = qsa('.reason__pan i', section);
   const demos = panels.map((p) => {
     const fn = DEMOS[p.dataset.demo];
     try { return fn ? fn(p, ctx) : null; } catch (e) { console.warn('[reason]', e); return null; }
@@ -228,7 +230,6 @@ export function init(ctx) {
     if (current >= 0 && demos[current]) demos[current].deactivate();
     current = i;
     panels.forEach((p, k) => p.classList.toggle('is-active', k === i));
-    ticks.forEach((t, k) => t.classList.toggle('is-on', k === i));
     if (demos[i]) demos[i].activate();
   };
   if (reduced || !gsap) { panels.forEach((p) => p.classList.add('is-active')); return; }
@@ -245,62 +246,75 @@ export function init(ctx) {
   const mm = gsap.matchMedia();
   mm.add('(min-width: 768px)', () => {
     section.classList.add('is-pan');
-    const N = panels.length;
-    const HOLD = 1.35, PAN = 1;
-    const total = N * HOLD + (N - 1) * PAN;
-    const quint = (t) => (t < 0.5 ? 16 * t ** 5 : 1 - Math.pow(-2 * t + 2, 5) / 2);
-    const posAt = (p) => {
-      let u = p * total;
-      for (let i = 0; i < N; i++) {
-        if (u <= HOLD) return { pos: i, hold: true };
-        u -= HOLD;
-        if (i < N - 1) { if (u <= PAN) return { pos: i + quint(u / PAN), hold: false }; u -= PAN; }
-      }
-      return { pos: N - 1, hold: true };
-    };
-    let lastPos = 0, blur = 0, filterOn = false;
+    const N = panels.length, DWELL = 7000;
+    const pan = document.createElement('div');
+    pan.className = 'reason__pan';
+    pan.setAttribute('role', 'group');
+    pan.setAttribute('aria-label', '選ばれる理由の切り替え');
+    pan.innerHTML = panels.map((p) => `<button type="button" class="reason__tab" aria-pressed="false"><span>${p.dataset.tab}</span><i aria-hidden="true"></i></button>`).join('') +
+      '<button type="button" class="reason__toggle"><i aria-hidden="true"></i></button>';
+    section.insertBefore(pan, viewport);
+    const tabs = qsa('.reason__tab', pan), toggle = qs('.reason__toggle', pan);
+
+    let blur = 0, filterOn = false;
     const setBlur = (b) => {
       blur = lerp(blur, b, 0.5);
       if (blur < 0.6) { if (filterOn) { track.style.filter = ''; filterOn = false; } return; }
       blurEl.setAttribute('stdDeviation', `${blur.toFixed(1)} 0`);
       if (!filterOn) { track.style.filter = 'url(#reasonWhip)'; filterOn = true; }
     };
-    const apply = (p) => {
-      const { pos, hold } = posAt(p);
-      const w = viewport.clientWidth;
-      gsap.set(track, { x: -pos * w });
-      const dv = Math.abs(pos - lastPos) * w;
-      lastPos = pos;
-      setBlur(Math.min(28, dv * 0.22));
-      track.style.setProperty('--whip', clamp(dv / 120, 0, 1).toFixed(3));
-      if (hold || Math.abs(pos - Math.round(pos)) < 0.12) activate(Math.round(pos));
+    const cam = { pos: 0 };
+    let lastPos = 0, move = null, spent = 0, hold = 0, playing = true;
+    const place = () => gsap.set(track, { x: -cam.pos * viewport.clientWidth });
+    const show = (i) => {
+      spent = 0;
+      tabs.forEach((t, k) => { t.setAttribute('aria-pressed', String(k === i)); t.style.setProperty('--p', 0); });
+      panels.forEach((p, k) => { p.inert = k !== i; });
+      if (move) move.kill();
+      if (cam.pos === i) { place(); activate(i); return; }
+      move = gsap.to(cam, { pos: i, duration: 0.75, ease: 'power4.inOut', onUpdate: place, onComplete: () => activate(i) });
     };
-    const st = ScrollTrigger.create({
-      trigger: viewport,
-      start: 'top top',
-      end: () => `+=${Math.round(window.innerHeight * 2)}`,
-      pin: true,
-      pinSpacing: true,
-      anticipatePin: 1,
-      invalidateOnRefresh: true,
-      onUpdate: (self) => apply(self.progress),
-      onRefresh: (self) => apply(self.progress),
-      onEnter: () => activate(Math.max(0, current)),
-      onEnterBack: () => activate(Math.max(0, current))
+    const setPlaying = (on) => {
+      playing = on;
+      toggle.classList.toggle('is-paused', !on);
+      toggle.setAttribute('aria-label', on ? '自動の切り替えを止める' : '自動で切り替える');
+      const now = tabs.find((t) => t.getAttribute('aria-pressed') === 'true');
+      if (now && !on) now.style.setProperty('--p', 1);
+    };
+    const shown = () => tabs.findIndex((t) => t.getAttribute('aria-pressed') === 'true');
+    tabs.forEach((t, i) => t.addEventListener('click', () => { show(i); setPlaying(false); })); // a chosen panel stays
+    toggle.addEventListener('click', () => { spent = 0; setPlaying(!playing); });
+
+    // the visitor is using a demo: keep this panel a little longer
+    const keep = () => { hold = 4000; };
+    ['pointerdown', 'pointermove', 'input', 'keydown'].forEach((n) => track.addEventListener(n, keep, { passive: true }));
+
+    let inView = false, started = false;
+    const io = new IntersectionObserver(([e]) => {
+      inView = e.isIntersecting;
+      if (inView && !started) { started = true; show(0); }
+    }, { threshold: 0.45 });
+    io.observe(viewport);
+    const run = ctx.loop(viewport, (t, dt) => {
+      const dv = Math.abs(cam.pos - lastPos) * viewport.clientWidth;
+      lastPos = cam.pos;
+      if (dv > 0 || blur > 0) setBlur(Math.min(28, dv * 0.22));
+      if (!playing || !inView || !started) return;
+      const step = Math.min(dt || 16, 100);
+      if (hold > 0) { hold -= step; return; }
+      spent += step;
+      const i = shown();
+      tabs[i].style.setProperty('--p', Math.min(1, spent / DWELL).toFixed(3));
+      if (spent >= DWELL) show((i + 1) % N);
     });
-    // ease the blur back to zero once scrolling stops
-    const settle = ctx.loop(viewport, () => { if (blur > 0) setBlur(0); });
-    // keyboard: focusing something inside an off-screen panel scrolls the track there
-    const onFocus = (e) => {
-      const i = panels.findIndex((p) => p.contains(e.target));
-      if (i < 0 || i === current) return;
-      const holdStart = (i * (HOLD + PAN) + HOLD * 0.5) / total;
-      ctx.scrollToY(st.start + (st.end - st.start) * holdStart, { immediate: true });
-    };
-    section.addEventListener('focusin', onFocus);
-    activate(0);
+    const ro = new ResizeObserver(place);
+    ro.observe(viewport);
+    setPlaying(true);
     return () => {
-      st.kill(); settle.kill(); section.removeEventListener('focusin', onFocus);
+      if (move) move.kill();
+      io.disconnect(); ro.disconnect(); run.kill(); pan.remove();
+      ['pointerdown', 'pointermove', 'input', 'keydown'].forEach((n) => track.removeEventListener(n, keep));
+      panels.forEach((p) => { p.inert = false; });
       section.classList.remove('is-pan'); gsap.set(track, { clearProps: 'x,filter' });
     };
   });

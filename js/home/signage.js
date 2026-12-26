@@ -3,10 +3,9 @@
    Real footage is corner-pinned (CSS matrix3d homography) into the display of
    each signage photo; the screen light spills around it. Corners were measured
    on the source photos (1536×1152) by fitting the four screen edges.
-   Desktop: a sticky stage; LARGE → MINI is a diagonal split wipe scrubbed by
-   scrolling the copy. Tablet / phone: each scene sits above its own copy.
+   Each scene sits above its own copy (two columns, stacked on phones).
    Entrance: four tracker handles lock onto the screen and the clip snaps in.
-   Reduced motion: the pinned still (poster), no playback, no wipe.
+   Reduced motion: the pinned still (poster), no playback.
    ========================================================================== */
 import { qs, qsa, clamp, lerp } from '../core.js';
 
@@ -48,11 +47,10 @@ function grow(q, d) {
 }
 
 export function init(ctx) {
-  const { gsap, ScrollTrigger, reduced } = ctx;
+  const { gsap, reduced } = ctx;
   const root = qs('#signage');
   if (!root) return;
   const sg = qs('.sg', root);
-  const stage = qs('.sg__stage', root);
   const scenes = qsa('.sg__scene', root).map((fig) => {
     const quad = fig.dataset.corners.trim().split(/\s+/).map((p) => p.split(',').map(Number));
     const photo = qs('.sg__photo', fig);
@@ -150,7 +148,6 @@ export function init(ctx) {
   };
   scenes.forEach((sc) => { gsap.set(sc.screen, { opacity: 0 }); render(sc); });
   scenes.forEach((sc) => {
-    if (sc.fig.dataset.scene === 'mini' && ctx.isDesktop()) return; // driven by the wipe
     const io = new IntersectionObserver(([e]) => {
       if (!e.isIntersecting) return;
       io.disconnect();
@@ -158,49 +155,4 @@ export function init(ctx) {
     }, { threshold: 0.45 });
     io.observe(sc.fig);
   });
-
-  /* ---------- desktop: diagonal split wipe LARGE → MINI on the sticky stage ---------- */
-  const mini = scenes.find((s) => s.fig.dataset.scene === 'mini');
-  const large = scenes.find((s) => s.fig.dataset.scene === 'large');
-  const cardMini = qs('.sg__card--mini', root);
-  const mm = gsap.matchMedia();
-  mm.add('(min-width: 1024px)', () => {
-    const seam = document.createElement('div');
-    seam.className = 'sg__seam';
-    seam.setAttribute('aria-hidden', 'true');
-    const tabs = document.createElement('div');
-    tabs.className = 'sg__tabs';
-    tabs.innerHTML = '<button type="button" data-go="large" aria-current="true">店頭</button><button type="button" data-go="mini" aria-current="false">卓上</button>';
-    stage.append(seam, tabs);
-    let miniLocked = false;
-    const setWipe = (p) => {
-      const W = stage.clientWidth, H = stage.clientHeight;
-      const a = lerp(1.3, -0.3, p);
-      mini.fig.style.clipPath = `polygon(${(a + 0.25) * 100}% 0, 110% 0, 110% 100%, ${(a - 0.25) * 100}% 100%)`;
-      const ang = Math.atan2(0.5 * W, H) * 180 / Math.PI;
-      seam.style.left = `${a * 100}%`;
-      seam.style.transform = `rotate(${ang}deg)`;
-      seam.style.opacity = p > 0.001 && p < 0.999 ? 1 : 0;
-      qsa('button', tabs).forEach((b) => b.setAttribute('aria-current', String((b.dataset.go === 'mini') === (p >= 0.5))));
-      if (p > 0.35 && !miniLocked) { miniLocked = true; lockOn(mini); }
-    };
-    // the MINI tracker runs on the wipe, not on its own observer
-    mini.lock = 0; render(mini);
-    const st = ScrollTrigger.create({
-      trigger: cardMini, start: 'top 85%', end: 'top 30%', scrub: 0.4,
-      onUpdate: (self) => setWipe(self.progress),
-      onRefresh: (self) => setWipe(self.progress)
-    });
-    setWipe(0);
-    tabs.addEventListener('click', (e) => {
-      const b = e.target.closest('button'); if (!b) return;
-      const card = qs(`.sg__card--${b.dataset.go}`, root);
-      const navH = qs('.nav') ? qs('.nav').getBoundingClientRect().height : 0;
-      const y = b.dataset.go === 'mini' ? st.end - window.innerHeight * 0.0 : ctx.docTop(root.querySelector('.sg')) - navH - 8;
-      ctx.scrollToY(b.dataset.go === 'mini' ? st.end + 4 : y);
-      void card;
-    });
-    return () => { st.kill(); seam.remove(); tabs.remove(); mini.fig.style.clipPath = ''; };
-  });
-  void large;
 }

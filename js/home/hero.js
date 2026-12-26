@@ -2,8 +2,7 @@
    SEC 01 HERO — showreel. The first screen plays our own published works
    (assets/reel, cut by scripts/build-reel.py). Desktop draws the video through
    WebGL so the picture still reacts to the pointer; the shot bar names what is
-   on screen, links to it and jumps between works. Scrolling away drops the
-   picture into its clip on the timeline HUD. (owner: F)
+   on screen, links to it and jumps between works. (owner: F)
    ========================================================================== */
 import { timecode, clamp, lerp, qs, qsa, videoFile } from '../core.js';
 import { reelShots, reelDuration } from '../data/reel.js';
@@ -126,7 +125,7 @@ function shotBar(section, { onJump, onToggle }) {
 
 /* ---------- module ---------- */
 export async function init(ctx) {
-  const { gsap, ScrollTrigger, reduced, hud, registerLoad, ready, cutIn } = ctx;
+  const { gsap, reduced, registerLoad, ready, cutIn } = ctx;
   const section = qs('#top.hero');
   if (!section) return;
   const frameEl = qs('.hero__frame', section);
@@ -134,7 +133,7 @@ export async function init(ctx) {
   const canvas = qs('.hero__canvas', section);
   const tcEl = qs('[data-hero-tc]', section);
   const telops = qsa('[data-telop]', section);
-  const mobile = window.matchMedia('(max-width: 767px)').matches; // no pin, no WebGL
+  const mobile = window.matchMedia('(max-width: 767px)').matches; // no WebGL
   const set = window.matchMedia('(max-width: 599px), (max-aspect-ratio: 1/1)').matches ? 'm' : 'd';
 
   /* ---- video ---- */
@@ -162,7 +161,7 @@ export async function init(ctx) {
   let r = null, W = 0, H = 0, dirty = true, fresh = false, kick = 0;
   const focus = [0.7, 0.5]; // narrow windows keep the first upright clip whole, clear of the headline
   const mouse = [0.7, 0.4], vel = [0, 0];
-  let lastPX = null, lastPY = null, scrollVel = 0, amt = 1;
+  let lastPX = null, lastPY = null, scrollVel = 0;
   if (!mobile && !reduced) {
     try { r = createGL(canvas); } catch (e) { console.warn('[hero] WebGL unavailable, showing the plain video', e.message); }
   }
@@ -199,7 +198,7 @@ export async function init(ctx) {
     if (!newFrame && !dirty && !moving) return;
     if (newFrame || dirty) r.upload(video);
     fresh = dirty = false;
-    r.draw({ w: W, h: H, img: SIZE[set], focus, mouse, vel, time: t / 1000, amt, scrollVel, kick });
+    r.draw({ w: W, h: H, img: SIZE[set], focus, mouse, vel, time: t / 1000, amt: 1, scrollVel, kick });
     section.classList.add('has-gl');
   });
 
@@ -208,56 +207,4 @@ export async function init(ctx) {
   section.classList.add('is-live'); // drop the CSS pre-hide first so GSAP doesn't parse it into `y`
   gsap.set(telops.map((l) => l.firstElementChild), { y: 0, yPercent: 105 });
   ready.then(() => cutIn(telops, { frames: 3, stagger: 0.1 }));
-  if (mobile) return;
-
-  /* ---- desktop / tablet: the picture leaves for its clip on the timeline ---- */
-  const HOLD = 0.04;
-  const chrome = qsa('.reel', section);
-  const scrim = qs('.hero__scrim', section);
-  let out = false, landing = null;
-  const geo = () => {
-    const vw = window.innerWidth, vh = window.innerHeight;
-    const tr = hud.clipRect(section) || { left: vw / 2 - 40, top: vh - 30, width: 80, height: 22 };
-    const w1 = Math.min(520, vw * 0.36), h1 = (w1 * vh) / vw;
-    landing = { vw, vh, tr, w1, h1, x1: vw - w1 - Math.max(24, vw * 0.065), y1: vh * 0.48 - h1 / 2 };
-  };
-  const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
-  const setDrop = (p) => {
-    if (!landing) geo();
-    const { vw, vh, tr, w1, h1, x1, y1 } = landing;
-    let x = 0, y = 0, sx = 1, sy = 1;
-    if (p > 0 && p < 0.62) { // shot shrinks to a thumbnail, clear of the words
-      const t = ease(p / 0.62);
-      x = lerp(0, x1, t); y = lerp(0, y1, t); sx = sy = lerp(1, w1 / vw, t);
-    } else if (p >= 0.62) { // then drops and squashes into the clip
-      const q = (p - 0.62) / 0.38; // down onto the timeline first, then along it: never across the buttons
-      const t = ease(clamp(q / 0.8, 0, 1)), u = ease(clamp((q - 0.55) / 0.45, 0, 1));
-      x = lerp(x1, tr.left, u); y = lerp(y1, tr.top, t);
-      sx = lerp(w1 / vw, tr.width / vw, t); sy = lerp(h1 / vh, tr.height / vh, t);
-    }
-    // the scrim stays until the picture has cleared the words
-    scrim.style.opacity = (1 - clamp((p - 0.4) / 0.16, 0, 1)).toFixed(3);
-    gsap.set(frameEl, { x, y, scaleX: sx, scaleY: sy, opacity: p > 0.985 ? 0 : 1 });
-    frameEl.classList.toggle('is-dropping', p > 0);
-    const clip = hud.clipEl(section);
-    if (clip) clip.classList.toggle('is-landed', p > 0.97);
-  };
-  ScrollTrigger.create({
-    trigger: section,
-    start: 'top top',
-    end: () => `+=${Math.round(window.innerHeight * 0.6)}`,
-    pin: true, pinSpacing: true, anticipatePin: 1, invalidateOnRefresh: true,
-    onRefresh: () => { landing = null; },
-    onUpdate: ({ progress: p }) => {
-      const now = p > HOLD;
-      if (now !== out) {
-        out = now;
-        section.classList.toggle('is-leaving', out);
-        gsap.to(chrome, { autoAlpha: out ? 0 : 1, duration: 2 / 24, ease: 'steps(2)', overwrite: true });
-      }
-      setDrop(clamp((p - HOLD) / (1 - HOLD), 0, 1));
-      amt = out ? 0.2 : 1;
-      dirty = true;
-    }
-  });
 }

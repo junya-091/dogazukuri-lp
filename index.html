@@ -32,11 +32,11 @@
     <link rel="preload" as="image" href="assets/reel/poster-m.webp" media="(max-width: 599px), (max-aspect-ratio: 1/1)" fetchpriority="high">
     <link rel="preload" as="font" type="font/woff2" href="fonts/sub/zk-900.woff2" crossorigin>
     <link rel="preload" as="font" type="font/woff2" href="fonts/sub/zk-500.woff2" crossorigin>
-    <link rel="stylesheet" href="css/fonts-core.css?v=pro-20261225">
-    <link rel="stylesheet" href="css/fonts.css?v=pro-20261225" media="print" onload="this.media='all'">
-    <link rel="stylesheet" href="css/core.css?v=pro-20261225">
-    <link rel="stylesheet" href="css/home-a.css?v=pro-20261225">
-    <link rel="stylesheet" href="css/home-b.css?v=pro-20261225">
+    <link rel="stylesheet" href="css/fonts-core.css?v=flow-20261226">
+    <link rel="stylesheet" href="css/fonts.css?v=flow-20261226" media="print" onload="this.media='all'">
+    <link rel="stylesheet" href="css/core.css?v=flow-20261226">
+    <link rel="stylesheet" href="css/home-a.css?v=flow-20261226">
+    <link rel="stylesheet" href="css/home-b.css?v=flow-20261226">
     <script type="application/ld+json">
     {
       "@context": "https://schema.org",
@@ -155,7 +155,6 @@
             <div class="stats__stage">
                 <div class="stats__window" aria-hidden="true">
                     <canvas class="stats__canvas"></canvas>
-                    <div class="stats__hole"><b>選ばれる理由</b></div>
                 </div>
                 <div class="stats__layer">
                     <h2 id="works-wall-title" class="stats__title"><span class="sr-only">900本以上の動画を制作。</span>採用も、SNSも、<br>アニメも。</h2>
@@ -177,7 +176,7 @@
             </div>
             <div class="reason__viewport">
                 <div class="reason__track">
-                    <article class="reason__panel" data-demo="board" aria-labelledby="reason-h-board">
+                    <article class="reason__panel" data-demo="board" data-tab="企画" aria-labelledby="reason-h-board">
                         <div class="reason__text">
                             <h3 id="reason-h-board">企画から<span class="nb">相談できる</span></h3>
                             <p>目的とターゲットを整理し、見せ方から設計します。</p>
@@ -198,7 +197,7 @@
                             <p class="board__note">左が絵コンテ、右が完成した映像<span class="nb">（受賞作『おかしなともだち』）</span></p>
                         </div>
                     </article>
-                    <article class="reason__panel" data-demo="crop" aria-labelledby="reason-h-crop">
+                    <article class="reason__panel" data-demo="crop" data-tab="SNS最適化" aria-labelledby="reason-h-crop">
                         <div class="reason__text">
                             <h3 id="reason-h-crop"><span class="nb">SNSごとに</span><span class="nb">最適化</span></h3>
                             <p>投稿先の媒体に合わせて、尺や構成を最適化します。</p>
@@ -218,7 +217,7 @@
                             </div>
                         </div>
                     </article>
-                    <article class="reason__panel" data-demo="grade" aria-labelledby="reason-h-grade">
+                    <article class="reason__panel" data-demo="grade" data-tab="撮影・編集" aria-labelledby="reason-h-grade">
                         <div class="reason__text">
                             <h3 id="reason-h-grade">撮影も編集も<span class="nb">対応</span></h3>
                             <p>素材支給の編集から、撮影込みまで柔軟に対応します。</p>
@@ -234,7 +233,7 @@
                             </div>
                         </div>
                     </article>
-                    <article class="reason__panel" data-demo="gen" aria-labelledby="reason-h-gen">
+                    <article class="reason__panel" data-demo="gen" data-tab="AI映像" aria-labelledby="reason-h-gen">
                         <div class="reason__text">
                             <h3 id="reason-h-gen">AI映像も<span class="nb">活用</span></h3>
                             <p>AI画像・動画・音声やアニメーションも組み合わせます。</p>
@@ -249,7 +248,6 @@
                         </div>
                     </article>
                 </div>
-                <div class="reason__pan" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
             </div>
         </section>
         <!-- /SEC:03 -->
@@ -733,12 +731,12 @@
     <nav class="hud" aria-label="ページのタイムライン"></nav>
 
     <script src="variant-config.js" defer></script>
-    <script src="lib/gsap.min.js?v=pro-20261225" defer></script>
-    <script src="lib/ScrollTrigger.min.js?v=pro-20261225" defer></script>
-    <script src="lib/Flip.min.js?v=pro-20261225" defer></script>
-    <script src="lib/SplitText.min.js?v=pro-20261225" defer></script>
-    <script src="lib/CustomEase.min.js?v=pro-20261225" defer></script>
-    <script src="lib/lenis.min.js?v=pro-20261225" defer></script>
-    <script type="module" src="js/home.js?v=pro-20261225"></script>
+    <script src="lib/gsap.min.js?v=flow-20261226" defer></script>
+    <script src="lib/ScrollTrigger.min.js?v=flow-20261226" defer></script>
+    <script src="lib/Flip.min.js?v=flow-20261226" defer></script>
+    <script src="lib/SplitText.min.js?v=flow-20261226" defer></script>
+    <script src="lib/CustomEase.min.js?v=flow-20261226" defer></script>
+    <script src="lib/lenis.min.js?v=flow-20261226" defer></script>
+    <script type="module" src="js/home.js?v=flow-20261226"></script>
 </body>
 </html>

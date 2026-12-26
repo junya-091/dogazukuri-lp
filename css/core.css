@@ -463,7 +463,7 @@ body.menu-open .nav { background: var(--screen-black); }
 
 /* ---------- 13. HERO (SEC 01) — showreel ---------- */
 .hero { position: relative; height: 100vh; height: 100svh; min-height: 560px; overflow: hidden; background: #000; padding: 0; }
-.hero__frame { position: absolute; inset: 0; overflow: hidden; transform-origin: 0 0; will-change: transform; background: #050507; }
+.hero__frame { position: absolute; inset: 0; overflow: hidden; background: #050507; }
 .hero__poster, .hero__video, .hero__canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 70% 50%; }
 .hero__video { opacity: 0; }
 .hero.is-playing .hero__video { opacity: 1; }
@@ -590,7 +590,5 @@ body.menu-open .nav { background: var(--screen-black); }
 
 /* leader is skipped (session-seen / reduced) — decided by the inline head script */
 .no-leader .leader { display: none !important; }
-.hud__clip.is-landed { animation: clip-land .5s steps(4) 1; }
-@keyframes clip-land { 0%, 50% { background: var(--chalk); color: var(--ink); } 100% { background: color-mix(in srgb, var(--accent) 42%, #121215); } }
 @media (max-width: 359px) { .nav__tc { display: none !important; } }
 

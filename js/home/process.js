@@ -3,11 +3,11 @@
    企画 = markers / 台本 = text clips / 撮影 = footage drops onto V1+A1 /
    編集 = laser cut + ripple delete / テロップ = subtitles typed into SUB /
    納品 = render bar + export to each platform.
-   Desktop (≥1024px wide, ≥680px tall): pinned and scrubbed by scroll.
-   Tablet / phone / short windows: no pin, plays once in view.
+   Plays by itself while it is on screen, then rests on the finished timeline;
+   a button plays it again.
    Reduced motion: the finished timeline, static, next to the full step list.
    ========================================================================== */
-import { qs, qsa, clamp } from '../core.js';
+import { qs, qsa } from '../core.js';
 
 const IMG = {
   a: 'assets/switcher/ramen-story-640.jpg',
@@ -216,7 +216,6 @@ export function init(ctx) {
   tl.to(st, { exp: 1, duration: 0.7, ease: 'none' });
   tl.to({}, { duration: 0.35 });
   const total = tl.duration();
-  const phaseEnds = phaseAt.slice(1).concat(total);
   const updateDests = () => { dests.forEach((d, i) => d.classList.toggle('is-on', st.exp >= (i + 1) / DESTS.length - 0.02)); };
   tl.eventCallback('onUpdate', () => {
     sync(); updateDests();
@@ -229,44 +228,18 @@ export function init(ctx) {
   sync();
   ctx.onResize(sync);
 
-  /* ---------- drive: pinned scrub (≥768) / autoplay (phones) ---------- */
-  const mm = gsap.matchMedia();
-  mm.add('(min-width: 1024px) and (min-height: 680px)', () => {
-    root.classList.add('is-pinned');
-    // fit the copy column into one screen on short windows (type scales via --fit)
-    const copyEl = qs('.pf__copy', root);
-    const fit = () => {
-      const nav = qs('.nav');
-      const avail = window.innerHeight - (nav ? nav.offsetHeight : 72) - 12 - 44 - 20;
-      let k = 1;
-      root.style.setProperty('--fit', '1');
-      for (let n = 0; n < 4; n++) {
-        const h = copyEl.offsetHeight;
-        if (h <= avail) break;
-        k = Math.max(0.7, k * (avail / h) * 0.985);
-        root.style.setProperty('--fit', k.toFixed(3));
-      }
-    };
-    fit();
-    ScrollTrigger.addEventListener('refreshInit', fit);
-    const stc = ScrollTrigger.create({
-      trigger: root,
-      start: 'top top',
-      end: () => `+=${Math.round(window.innerHeight * 2)}`,
-      pin: true,
-      anticipatePin: 1,
-      invalidateOnRefresh: true,
-      scrub: 0.6,
-      animation: tl
-    });
-    return () => { ScrollTrigger.removeEventListener('refreshInit', fit); root.style.removeProperty('--fit'); root.classList.remove('is-pinned'); stc.kill(); };
-  });
-  mm.add('(max-width: 1023px), (max-height: 679px)', () => {
-    // the editor is sticky here (css): it builds up as the steps scroll past beneath it
-    tl.progress(0);
-    const list = qs('.pf__steps', root);
-    const stc = ScrollTrigger.create({ trigger: list, start: 'top 92%', end: 'bottom 88%', scrub: 0.5, animation: tl, invalidateOnRefresh: true });
-    return () => stc.kill();
-  });
-  void phaseEnds; void clamp;
+  /* ---------- drive: plays while on screen ---------- */
+  const again = document.createElement('button');
+  again.type = 'button';
+  again.className = 'pf__again is-idle';
+  again.textContent = 'もう一度再生';
+  nle.after(again);
+  let inView = false;
+  tl.timeScale(total / 11); // 11 seconds for the six steps
+  tl.eventCallback('onComplete', () => again.classList.remove('is-idle'));
+  again.addEventListener('click', () => { again.classList.add('is-idle'); nle.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); tl.restart(); });
+  new IntersectionObserver(([e]) => {
+    inView = e.isIntersecting;
+    if (inView) ctx.ready.then(() => { if (inView && tl.progress() < 1) tl.play(); }); else tl.pause();
+  }, { threshold: 0.4 }).observe(nle);
 }

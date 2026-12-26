@@ -151,7 +151,7 @@ export function autoplayWhenVisible(video, { threshold = 0.25 } = {}) {
 let lenis = null;
 function setupLenis() {
   if (reduced || !W.Lenis || !gsap) return null;
-  const l = new W.Lenis({ lerp: 0.11, wheelMultiplier: 1, smoothWheel: true, syncTouch: false, autoRaf: false });
+  const l = new W.Lenis({ smoothWheel: false, syncTouch: false, autoRaf: false }); // the wheel stays native; Lenis only eases jumps and reports velocity
   l.on('scroll', ScrollTrigger.update);
   gsap.ticker.add((t) => l.raf(t * 1000));
   gsap.ticker.lagSmoothing(0);
@@ -162,14 +162,12 @@ export function scrollToY(y, { immediate = false, duration = 1.2 } = {}) {
   if (lenis && !immediate) lenis.scrollTo(y, { duration, easing: (t) => 1 - Math.pow(1 - t, 4) });
   else W.scrollTo(0, y);
 }
-/** Document top of an element, accounting for GSAP pin-spacers. */
+/** Document top of an element. */
 export function docTop(el) {
-  const box = el.parentElement && el.parentElement.classList.contains('pin-spacer') ? el.parentElement : el;
-  return box.getBoundingClientRect().top + W.scrollY;
+  return el.getBoundingClientRect().top + W.scrollY;
 }
 export function docHeight(el) {
-  const box = el.parentElement && el.parentElement.classList.contains('pin-spacer') ? el.parentElement : el;
-  return box.offsetHeight;
+  return el.offsetHeight;
 }
 
 /* ---------- Grain ---------- */
@@ -317,6 +315,7 @@ function runLeader() {
   const skip = () => finish();
   el.addEventListener('click', skip, { once: true });
   W.addEventListener('keydown', skip, { once: true });
+  W.addEventListener('wheel', skip, { once: true, passive: true });
 }
 
 /* ---------- Timeline HUD ---------- */

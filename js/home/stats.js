@@ -2,8 +2,7 @@
    SEC 02 実績数値 #worksWall — "数字が窓になる" (owner: H1)
    A giant "900+" whose glyphs are windows onto a flowing wall of real work
    thumbnails (canvas, destination-in mask). The digits roll in like a frame
-   counter (stepped at 24fps). On desktop the stage pins and the camera dollies
-   into the counter of the first "0" until the hole swallows the screen.
+   counter (stepped at 24fps) as soon as the section is on screen.
    ========================================================================== */
 import { qs, qsa, clamp, lerp } from '../core.js';
 import { visibleWorkItems } from '../data/works.js';
@@ -19,11 +18,9 @@ export function init(ctx) {
   if (!section) return;
   const stage = qs('.stats__stage', section);
   const canvas = qs('.stats__canvas', section);
-  const layer = qs('.stats__layer', section);
   const tcEl = qs('[data-stats-tc]', section);
   const titleEl = qs('.stats__title', section);
   const factsEl = qs('.stats__facts', section);
-  const holeEl = qs('.stats__hole', section);
   if (!canvas || !canvas.getContext) return;
   const g = canvas.getContext('2d');
   const mask = document.createElement('canvas');
@@ -60,7 +57,6 @@ export function init(ctx) {
   const mobile = () => ctx.isMobile();
   const layout = () => {
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    const sr = stage.getBoundingClientRect();
     const cr = canvas.getBoundingClientRect();
     const W = cr.width, H = cr.height;
     canvas.width = Math.max(2, Math.round(W * dpr)); canvas.height = Math.max(2, Math.round(H * dpr));
@@ -87,19 +83,16 @@ export function init(ctx) {
     const cells = [];
     let x = x0;
     TEXT.forEach((ch) => { const w = (ch === '+' ? pw : cw) * fs / 100; cells.push({ ch, x, w }); x += w + track * fs / 100; });
-    const holeCell = cells[1];
     L = {
       W, H, dpr, fs, capH, baseline, cells,
-      box: { x: x0 - 8, y: baseline - capH - 8, w: total + 16, h: capH + 16 },
-      hole: { x: holeCell.x + holeCell.w / 2, y: baseline - capH / 2, w: holeCell.w * 0.34, h: capH * 0.6 },
-      sTop: sr.top
+      box: { x: x0 - 8, y: baseline - capH - 8, w: total + 16, h: capH + 16 }
     };
     dirty = true;
     draw(0);
   };
 
   /* ---------- odometer ---------- */
-  const st = { n: reduced ? TARGET : 0, plus: reduced ? 1 : 0, zoom: 0 };
+  const st = { n: reduced ? TARGET : 0, plus: reduced ? 1 : 0 };
   const digitVals = (n) => {
     const r0 = n % 10;
     const r1 = Math.floor(n / 10) % 10 + clamp((n % 10) - 9, 0, 1);
@@ -166,14 +159,8 @@ export function init(ctx) {
 
   const draw = (t) => {
     if (!L) return;
-    const { W, H, dpr, hole } = L;
-    // camera: dolly into the first "0" — the hole drifts to centre while scale grows exponentially
-    const z = st.zoom;
-    const e = z * z * (3 - 2 * z);
-    const sEnd = 2.4 * Math.max(W / hole.w, H / hole.h);
-    const s = Math.exp(Math.log(sEnd) * Math.pow(z, 1.6));
-    const cx = lerp(hole.x, W / 2, e), cy = lerp(hole.y, H / 2, e);
-    const T = [dpr * s, 0, 0, dpr * s, dpr * (cx - hole.x * s), dpr * (cy - hole.y * s)];
+    const { dpr } = L;
+    const T = [dpr, 0, 0, dpr, 0, 0];
     // mask
     m.setTransform(1, 0, 0, 1, 0, 0);
     m.clearRect(0, 0, mask.width, mask.height);
@@ -193,25 +180,8 @@ export function init(ctx) {
     // hairline edge in the section accent so the letterforms read even on dark frames
     g.setTransform(...T);
     g.strokeStyle = 'rgba(245,217,10,.85)';
-    g.lineWidth = 1.25 / s;
+    g.lineWidth = 1.25;
     glyphs(g, 'stroke');
-    // through the hole: the next clip's accent light
-    if (z > 0.02) {
-      g.setTransform(dpr, 0, 0, dpr, 0, 0);
-      const a = clamp((z - 0.55) / 0.45, 0, 1);
-      if (a > 0) {
-        const rg = g.createRadialGradient(W / 2, H / 2, 0, W / 2, H / 2, Math.max(W, H) * 0.7);
-        rg.addColorStop(0, `rgba(25,227,210,${0.16 * a})`);
-        rg.addColorStop(1, 'rgba(25,227,210,0)');
-        g.globalCompositeOperation = 'destination-over';
-        g.fillStyle = rg; g.fillRect(0, 0, W, H);
-        g.globalCompositeOperation = 'source-over';
-      }
-    }
-    if (holeEl) {
-      const ha = clamp((z - 0.45) / 0.3, 0, 1);
-      holeEl.style.opacity = ha.toFixed(3);
-    }
   };
 
   /* ---------- run ---------- */
@@ -258,35 +228,6 @@ export function init(ctx) {
       .call(() => section.classList.add('is-counted'));
   };
   ready.then(() => {
-    ScrollTrigger.create({ trigger: section, start: () => (mobile() ? 'top 70%' : 'top 55%'), once: true, onEnter: count });
+    ScrollTrigger.create({ trigger: section, start: () => (mobile() ? 'top 70%' : 'top 45%'), once: true, onEnter: count });
   });
-
-  // desktop: pin + dolly through the "0"
-  const mmq = gsap.matchMedia();
-  mmq.add('(min-width: 768px)', () => {
-    const fx = (p) => {
-      st.zoom = clamp((p - 0.18) / 0.82, 0, 1);
-      const z = st.zoom;
-      // the copy rides the same dolly: pushed outward from the hole, gone before the hole closes in
-      if (L) {
-        const s = 1 + Math.pow(z, 1.6) * 3.2;
-        const ox = L.hole.x, oy = L.hole.y;
-        gsap.set(layer, { transformOrigin: `${ox}px ${oy}px`, scale: s, opacity: 1 - clamp((z - 0.3) / 0.4, 0, 1) });
-      }
-      if (z > 0 && !counted) { st.n = TARGET; st.plus = 1; counted = true; section.classList.add('is-counted'); }
-    };
-    const trig = ScrollTrigger.create({
-      trigger: stage,
-      start: 'top top',
-      end: () => `+=${Math.round(window.innerHeight * 1.0)}`,
-      pin: true,
-      pinSpacing: true,
-      anticipatePin: 1,
-      invalidateOnRefresh: true,
-      onRefresh: () => layout(),
-      onUpdate: (self) => fx(self.progress)
-    });
-    return () => { trig.kill(); gsap.set(layer, { clearProps: 'transform,opacity' }); st.zoom = 0; };
-  });
-  qsa('a', section).forEach((a) => a.addEventListener('focus', () => { st.zoom = 0; }));
 }

@@ -3,7 +3,7 @@
    One stage, three images (商品・店舗PR / キャラクター広告 / 世界観・ストーリー)
    interpolated through a shared noise flow field: each image is displaced
    along the field while a second noise field dissolves one into the next,
-   with a magenta→blue front. Desktop: pinned, scroll = travel through the
+   with a magenta→blue front. The stage travels by itself through the
    latent space (with plateaus on each anchor). Tabs (the item rows) jump.
    Big label decodes from glyph noise (scramble). A mini latent map plots the
    current position between the three anchors.
@@ -182,33 +182,12 @@ export function init(ctx) {
     if (loaded) render(time); // continuous: the latent field breathes while in view
   });
 
-  // ---- drive: pinned scroll on desktop, tabs everywhere ----
-  let st = null;
-  const shape = (r) => { const s = Math.min(1, Math.floor(r)); const f = r - s; return Math.min(2, s + (f <= 0.22 ? 0 : f >= 0.78 ? 1 : (f - 0.22) / 0.56)); };
-  const mm = ctx.gsap.matchMedia();
-  mm.add('(min-width: 1024px)', () => {
-    st = ctx.ScrollTrigger.create({
-      trigger: sec, start: 'top top', end: () => `+=${Math.round(innerHeight * 0.9)}`,
-      pin: true, scrub: true, invalidateOnRefresh: true, anticipatePin: 1,
-      onUpdate: (self) => { S.target = shape(self.progress * 2); }
-    });
-    return () => { st = null; };
-  });
-  // without the pin (mobile / tablet) the stage walks the latent space by itself while on screen,
-  // until the visitor picks an item
+  // ---- drive: walks the latent space by itself while on screen, until the visitor picks an item ----
   let auto = true, autoAcc = 0;
   ctx.loop(stage, (t, dt) => {
-    if (st || !auto) return;
-    autoAcc += dt;
-    if (autoAcc > 3400) { autoAcc = 0; S.target = (Math.round(S.target) + 1) % 3; }
+    if (!auto) return;
+    autoAcc += Math.min(dt || 16, 100);
+    if (autoAcc > 4200) { autoAcc = 0; S.target = (Math.round(S.target) + 1) % 3; }
   });
-  hits.forEach((b, i) => b.addEventListener('click', () => {
-    auto = false;
-    if (st) {
-      const y = st.start + (st.end - st.start) * (i / 2);
-      ctx.scrollToY(Math.round(y), { duration: 1 + Math.abs(i - S.p) * 0.4 });
-    } else {
-      S.target = i;
-    }
-  }));
+  hits.forEach((b, i) => b.addEventListener('click', () => { auto = false; S.target = i; }));
 }

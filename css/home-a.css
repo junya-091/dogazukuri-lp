@@ -23,22 +23,14 @@
 .js .stats__window { display: block; }
 .js .sec-stats.is-window .stats__fact--main dd b { font-size: clamp(2.6rem, 4vw, 3.6rem); color: var(--accent); }
 .stats__canvas { width: 100%; height: 100%; }
-.stats__hole {
-  position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); opacity: 0; pointer-events: none;
-  font-family: var(--font-mono); font-size: var(--fs-hud); letter-spacing: .3em; color: var(--bars-cyan);
-  display: flex; align-items: center; gap: 12px;
-}
-.stats__hole::before, .stats__hole::after { content: ""; width: 48px; height: 1px; background: currentColor; }
-
 @media (min-width: 768px) {
-  .js .stats__stage { height: 100vh; height: 100svh; min-height: 600px; }
+  .js .stats__stage { height: calc(100vh - var(--nav-h)); height: calc(100svh - var(--nav-h)); min-height: 540px; }
   .js .stats__window { position: absolute; inset: 0; }
   .js .stats__layer {
     height: 100%;
-    padding: calc(var(--nav-h) + 18px) var(--gutter) 30px;
+    padding: 32px var(--gutter) 30px;
     grid-template-columns: 1fr auto; grid-template-rows: auto 1fr auto; gap: 0 32px;
     pointer-events: none;
-    will-change: transform, opacity;
   }
   .js .stats__layer a { pointer-events: auto; }
   .js .stats__counter { grid-column: 2; grid-row: 1; align-self: start; margin-top: 10px; }
@@ -62,9 +54,6 @@
   .stats__fact--main { grid-column: 1 / -1; }
   .stats__cta .btn { width: 100%; }
 }
-.stats__hole { flex-direction: column; gap: 14px; text-align: center; }
-.stats__hole::before, .stats__hole::after { width: 1px; height: 40px; }
-.stats__hole b { font-family: var(--font-ja); font-weight: 900; letter-spacing: .04em; color: var(--chalk); font-size: clamp(2.2rem, 5.2vw, 4.8rem); line-height: 1.1; }
 @media (min-width: 768px) { .js .stats__layer { padding-bottom: calc(var(--hud-h) + 26px); } }
 
 /* ---------- SEC 03 #reason — whip-pan ---------- */
@@ -77,10 +66,6 @@
 .reason__head .sec__lead { justify-self: end; max-width: 30em; }
 .reason__title::after { content: ""; display: inline-block; width: .12em; height: .12em; margin-left: .06em; background: var(--accent); vertical-align: baseline; }
 .reason__head .sec__lead { padding-bottom: .6em; }
-/* the number window already closes on a full-screen 選ばれる理由 card, so the heading is not shown twice */
-@media (min-width: 768px) {
-  .js:not(.reduced) .sec-stats.is-window + .sec-reason .reason__head { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); }
-}
 .reason__viewport { position: relative; overflow: hidden; }
 .reason__track { display: grid; gap: 0; }
 .reason__panel {
@@ -93,25 +78,24 @@
 .reason__text h3 { font-size: clamp(2.2rem, 4.6vw, 4.8rem); line-height: 1.08; letter-spacing: -.04em; }
 .reason__text p:not(.reason__tag) { font-size: var(--fs-lead); line-height: 1.9; color: color-mix(in srgb, var(--fg) 84%, transparent); max-width: 26em; }
 .reason__demo { position: relative; min-width: 0; }
-.reason__pan { display: none; }
 
-/* pinned dolly track (desktop / tablet) */
+/* tabs that advance by themselves (desktop / tablet) */
 @media (min-width: 768px) {
-  .sec-reason.is-pan .reason__viewport { height: 100vh; height: 100svh; }
-  .sec-reason.is-pan .reason__track { display: flex; height: 100%; width: max-content; will-change: transform; }
-  .sec-reason.is-pan .reason__panel {
-    width: 100vw; height: 100%; flex: none; border-top: 0;
-    padding: calc(var(--nav-h) + 24px) var(--gutter) calc(var(--hud-h) + 64px);
-  }
-  .sec-reason.is-pan .reason__panel + .reason__panel { border-left: 1px solid var(--slate-line); }
-  .sec-reason.is-pan .reason__pan {
-    display: flex; gap: 6px; position: absolute; left: var(--gutter); bottom: calc(var(--hud-h) + 26px); z-index: 3;
-  }
-  .reason__pan i { width: 36px; height: 3px; background: var(--slate-line); transition: background-color .2s, width .35s var(--ease-cut); }
-  .reason__pan i.is-on { background: var(--accent); width: 72px; }
+  .sec-reason.is-pan .reason__head { grid-template-columns: auto minmax(0, 1fr); align-items: end; padding: clamp(36px, 4.4vw, 72px) var(--gutter) clamp(16px, 2vw, 32px); }
+  .sec-reason.is-pan .reason__title { font-size: clamp(2.4rem, 5.2vw, 5.4rem); }
+  .sec-reason.is-pan .reason__track { display: flex; will-change: transform; }
+  .sec-reason.is-pan .reason__panel { flex: 0 0 100%; border-top: 0; padding: clamp(24px, 2.8vw, 44px) var(--gutter) clamp(64px, 8vw, 120px); }
+  .reason__pan { display: flex; align-items: stretch; margin: 0 var(--gutter); }
+  .reason__tab { position: relative; flex: 1 1 0; min-height: 52px; padding: 0 4px 0 0; text-align: left; font-weight: 700; font-size: 1rem; color: var(--dim); transition: color .2s; }
+  .reason__tab:hover, .reason__tab[aria-pressed="true"] { color: var(--chalk); }
+  .reason__tab::after, .reason__tab i { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: var(--slate-line); }
+  .reason__tab i { z-index: 1; background: var(--accent); transform: scaleX(var(--p, 0)); transform-origin: 0 50%; }
+  .reason__toggle { flex: none; width: 52px; display: grid; place-items: center; border-bottom: 3px solid var(--slate-line); }
+  .reason__toggle i { width: 12px; height: 14px; border: 0 solid currentColor; border-width: 0 4px; }
+  .reason__toggle.is-paused i { width: 0; height: 0; border-width: 8px 0 8px 13px; border-color: transparent transparent transparent currentColor; }
   .sec-reason.is-pan .reason__demo { align-self: center; }
 }
-@media (min-width: 768px) and (max-width: 1023px) {
+@media (min-width: 768px) and (max-width: 1023px) and (orientation: portrait) {
   .sec-reason.is-pan .reason__panel { grid-template-columns: 1fr; align-content: center; gap: 24px; }
   .sec-reason.is-pan .reason__text h3 { font-size: clamp(2rem, 5vw, 3rem); }
   .sec-reason.is-pan .reason__demo { max-width: 640px; }
@@ -127,7 +111,7 @@
 .board__conte { clip-path: inset(0 calc(100% - var(--w)) 0 0); }
 .board__cut i { position: absolute; top: 0; bottom: 0; left: var(--w); width: 2px; margin-left: -1px; background: var(--tally-red); }
 .board__note { margin-top: 14px; font-size: .92rem; line-height: 1.7; color: color-mix(in srgb, var(--fg) 84%, transparent); }
-@media (min-width: 768px) { .sec-reason.is-pan .board__cut { aspect-ratio: auto; height: min(60vh, 43vw); } }
+@media (min-width: 768px) { .sec-reason.is-pan .board__cut { aspect-ratio: auto; height: clamp(260px, 50vh, 34vw); } }
 
 /* reframe */
 .crop__stage { overflow: hidden; touch-action: pan-y; }
