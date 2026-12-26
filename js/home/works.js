@@ -124,7 +124,7 @@ export function init(ctx) {
     card.addEventListener('pointerenter', play); card.addEventListener('pointerleave', stop);
     card.addEventListener('focus', play); card.addEventListener('blur', stop);
   };
-  qsa('[data-preview]', section).forEach((c) => preview(c, qs('.feat__pic, .case__pic', c), c.dataset.preview));
+  qsa('[data-preview]', section).forEach((c) => preview(c, qs('.feat__pic', c), c.dataset.preview));
 
   /* ---------- hover: 3D tilt + inner parallax ---------- */
   const tilt = (a) => {
