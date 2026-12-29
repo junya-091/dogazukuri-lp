@@ -19,7 +19,7 @@ export const reelShots = [
  {
   "id": "fluorescent-noise",
   "title": "蛍光灯ノイズ",
-  "kind": "AI映像・特別賞",
+  "kind": "AI映像・Sousaku 特別賞",
   "url": "https://youtu.be/IrjjmpI-zqk",
   "start": 3.7667,
   "end": 5.4333
