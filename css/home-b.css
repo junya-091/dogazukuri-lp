@@ -633,3 +633,21 @@
   .sw__pick { font-size: .73rem; line-height: 1.5; gap: 4px; }
   .sw__pick .nb { white-space: normal; }
 }
+
+/* ---------- 機材（SEC 06b） ---------- */
+.sec-gear.sec-gear { padding-block: clamp(64px, 8vw, 128px); }
+.gear__head { margin-bottom: clamp(32px, 4vw, 64px); }
+.gear { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(32px, 4.5vw, 80px); }
+.gear__pic { margin: 0; aspect-ratio: 16 / 9; overflow: hidden; background: var(--slate); }
+.gear__pic img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.gear__item h3 { margin: clamp(20px, 2vw, 32px) 0 clamp(8px, 1vw, 16px); font-size: var(--fs-h3); }
+.gear__list { margin: 0; }
+.gear__list > div { display: grid; grid-template-columns: 8.5em 1fr; gap: 16px; align-items: baseline; padding: 14px 0; border-top: 1px solid var(--line); }
+.gear__list > div:last-child { border-bottom: 1px solid var(--line); }
+.gear__list dt { font-size: var(--fs-small); color: #a4a4ac; }
+.gear__list dd { margin: 0; display: flex; flex-wrap: wrap; gap: .2em 1.4em; font-weight: 700; line-height: 1.7; }
+.gear__note { margin-top: clamp(20px, 2vw, 32px); font-size: var(--fs-small); line-height: 1.8; color: #a4a4ac; }
+@media (max-width: 767px) {
+  .gear { grid-template-columns: 1fr; gap: 48px; }
+  .gear__list > div { grid-template-columns: 7.5em 1fr; gap: 12px; }
+}
