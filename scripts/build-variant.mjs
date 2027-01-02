@@ -86,7 +86,24 @@ for (const entry of await readdir(root, { withFileTypes: true })) {
 // The old illustrator hero (assets/hero) is kept in git only; the home page now plays assets/reel.
 await rm(join(dist, 'assets/hero'), { recursive: true, force: true });
 
-const publicPages = ['index.html', 'ai-ad-media.html', 'contact.html'];
+const isLibecity = config.mode === 'libecity-portfolio';
+
+if (isLibecity) {
+  for (const excluded of [
+    'contact.html', 'ai-ad-media.html', 'game-demo.html',
+    'css/contact.css', 'css/ai.css', 'ai-ad-media.css', 'game-demo.css',
+    'js/contact-page.js', 'js/ai.js', 'js/ai', 'game-demo.js'
+  ]) {
+    await rm(join(dist, excluded), { recursive: true, force: true });
+  }
+}
+
+const replaceRequired = (source, pattern, replacement, label) => {
+  if (!pattern.test(source)) throw new Error(`libecity transform missing expected pattern: ${label}`);
+  return source.replace(pattern, replacement);
+};
+
+const publicPages = isLibecity ? ['index.html'] : ['index.html', 'ai-ad-media.html', 'contact.html'];
 for (const page of publicPages) {
   const output = join(dist, page);
   let html = await readFile(output, 'utf8');
@@ -95,15 +112,71 @@ for (const page of publicPages) {
     .replace(/(<meta\s+property=["']og:url["']\s+content=["'])[^"']*(["'])/i, `$1${pageUrl}$2`)
     .replace(/(<meta\s+(?:property|name)=["'](?:og:image|twitter:image)["']\s+content=["'])https:\/\/junya-091\.github\.io\/dogazukuri-lp\/([^"']*)(["'])/gi, `$1${siteUrl}/$2$3`);
   if (!/<link\s+rel=["']canonical["']/i.test(html)) html = html.replace(/<\/head>/i, `  <link rel="canonical" href="${pageUrl}">\n</head>`);
-  html = html.replace(/(<script\s+type=["']application\/ld\+json["'][^>]*>)([\s\S]*?)(<\/script>)/gi, (match, open, json, close) => {
-    try {
-      const data = JSON.parse(json);
-      if (data && typeof data === 'object') data.url = pageUrl;
-      return `${open}\n${JSON.stringify(data, null, 2)}\n${close}`;
-    } catch {
-      return match;
-    }
-  });
+  if (isLibecity && page === 'index.html') {
+    html = replaceRequired(html, /<title>[^<]*<\/title>/i, '<title>ドーガづくり | 映像制作ポートフォリオ</title>', 'title');
+    html = replaceRequired(html, /<meta\s+name="description"\s+content="[^"]*">/i, '<meta name="description" content="ドーガづくりの映像制作ポートフォリオ。SNSショート動画、採用・求人動画、店舗・企業PR、AI映像、ライブ配信の制作実績と制作工程をまとめています。">', 'description');
+    html = replaceRequired(html, /<meta\s+property="og:title"\s+content="[^"]*">/i, '<meta property="og:title" content="ドーガづくり | 映像制作ポートフォリオ">', 'og:title');
+    html = replaceRequired(html, /<meta\s+property="og:description"\s+content="[^"]*">/i, '<meta property="og:description" content="SNS動画・採用PR・AI映像の制作実績ポートフォリオ。">', 'og:description');
+    html = html.replace(/<\/head>/i, '    <meta name="robots" content="noindex, nofollow">\n</head>');
+    html = replaceRequired(html, /\s*<script\s+type=["']application\/ld\+json["'][^>]*>[\s\S]*?<\/script>/i, '', 'json-ld');
+    html = replaceRequired(html, /<ul class="nav__links" id="siteNavLinks">[\s\S]*?<\/ul>/, `<ul class="nav__links" id="siteNavLinks">
+                <li><a href="#works">制作実績</a></li>
+                <li><a href="#services">できること</a></li>
+                <li><a href="#gear">機材</a></li>
+                <li><a href="#process">流れ</a></li>
+                <li><a href="#profile">プロフィール</a></li>
+            </ul>`, 'desktop nav');
+    html = replaceRequired(html, /<nav class="menu" id="siteMenu" aria-label="モバイルメニュー">[\s\S]*?<\/nav>/, `<nav class="menu" id="siteMenu" aria-label="モバイルメニュー">
+        <a href="#works"><span><small>01</small>制作実績</span></a>
+        <a href="#services"><span><small>02</small>できること</span></a>
+        <a href="#gear"><span><small>03</small>機材</span></a>
+        <a href="#process"><span><small>04</small>流れ</span></a>
+        <a href="#profile"><span><small>05</small>プロフィール</span></a>
+    </nav>`, 'mobile menu');
+    html = replaceRequired(html, /<div class="hero__actions">[\s\S]*?<\/div>/, `<div class="hero__actions">
+                    <a class="btn btn--primary" href="#works">制作実績を見る</a>
+                </div>`, 'hero actions');
+    html = replaceRequired(html, /<li><a href="https:\/\/sousakuai-works\.pages\.dev\/"[^>]*>AI動画コンテスト3作品受賞<\/a><\/li>/, '<li><a href="#aiWorks">AI動画コンテスト3作品受賞</a></li>', 'hero proof award link');
+    html = replaceRequired(html, /href="https:\/\/sousakuai-works\.pages\.dev\/seiya-yorimichi\/"/, 'href="https://youtu.be/bCnpmBIYtLQ"', 'seiya award url');
+    html = replaceRequired(html, /href="https:\/\/sousakuai-works\.pages\.dev\/keikoutou-noise\/"/, 'href="https://youtu.be/gGy_cj1ow_c"', 'noise award url');
+    html = replaceRequired(html, /href="https:\/\/sousakuai-works\.pages\.dev\/okashina-tomodachi\/"/, 'href="https://youtu.be/IeGeJvIXz38"', 'tomodachi award url');
+    html = replaceRequired(html, /\s*<p class="feat__more">[\s\S]*?<\/p>/, '', 'feat more link');
+    html = replaceRequired(html, /\s*<!-- SEC:08 \(owner H2\) -->[\s\S]*?<!-- \/SEC:08 -->/, '', 'pricing section');
+    const signagePriceBlock = /\s*<div class="signage-price sg__price"[\s\S]*?<\/div>\s*<p class="signage-note sg__note">[\s\S]*?<\/p>\s*<a class="btn btn--ghost signage-cta"[\s\S]*?<\/a>/g;
+    if ((html.match(signagePriceBlock) || []).length !== 2) throw new Error('libecity transform expected 2 signage price/CTA blocks');
+    html = html.replace(signagePriceBlock, '');
+    html = replaceRequired(html, /<section class="sec sec-contact" id="contact" data-clip="相談" data-accent="red" aria-labelledby="contact-title">/, '<section class="sec sec-contact" id="contact" data-clip="案内" data-accent="red" aria-labelledby="contact-title">', 'contact section tag');
+    html = replaceRequired(html, /<div class="ct__panel">[\s\S]*?<\/div>\s*<\/section>\s*<!-- \/SEC:13 -->/, `<div class="ct__panel">
+                <h2 id="contact-title">ご依頼・ご相談は<br><span class="nb">リベシティ内で</span></h2>
+                <p class="sec__lead ct__lead">本ページは制作実績のご紹介専用です。<span class="nb">ご相談やご依頼は、</span><span class="nb">リベシティ内のスキルマーケット</span>またはメッセージよりお願いいたします。</p>
+            </div>
+        </section>
+        <!-- /SEC:13 -->`, 'contact panel');
+    html = replaceRequired(html, /\s*<dd>TikTok運用おまかせプラン<\/dd>/, '', 'footer tiktok plan');
+    html = replaceRequired(html, /<dl class="roll__block">\s*<dt>連絡先<\/dt>[\s\S]*?<\/dl>/, `<dl class="roll__block">
+                        <dt>ご案内</dt>
+                        <dd>制作実績のご紹介専用ページ</dd>
+                        <dd>ご依頼はリベシティ内にて承ります</dd>
+                    </dl>`, 'footer contact block');
+    html = replaceRequired(html, /<nav aria-label="フッターナビゲーション" class="roll__nav">[\s\S]*?<\/nav>/, `<nav aria-label="フッターナビゲーション" class="roll__nav">
+                        <a href="#works">制作実績</a>
+                        <a href="#services">できること</a>
+                        <a href="#gear">機材</a>
+                        <a href="#process">流れ</a>
+                        <a href="#profile">プロフィール</a>
+                    </nav>`, 'footer nav');
+    html = replaceRequired(html, /\s*<div class="sticky-cta is-hidden">[\s\S]*?<\/div>/, '', 'sticky cta');
+  } else {
+    html = html.replace(/(<script\s+type=["']application\/ld\+json["'][^>]*>)([\s\S]*?)(<\/script>)/gi, (match, open, json, close) => {
+      try {
+        const data = JSON.parse(json);
+        if (data && typeof data === 'object') data.url = pageUrl;
+        return `${open}\n${JSON.stringify(data, null, 2)}\n${close}`;
+      } catch {
+        return match;
+      }
+    });
+  }
   // Legacy AI-page markup rewrite: each replace is a no-op when the pattern is absent. The redesigned
   // AI page reads window.DOGAZUKURI_VARIANT.heroVideo at runtime instead (injected below).
   if (page === 'ai-ad-media.html' && config.heroVideo) {
@@ -112,15 +185,30 @@ for (const page of publicPages) {
     const youtubeEmbedUrl = `https://www.youtube-nocookie.com/embed/${config.heroVideo.youtubeId}?autoplay=1&amp;mute=1&amp;controls=0&amp;loop=1&amp;playlist=${config.heroVideo.youtubeId}&amp;playsinline=1&amp;rel=0&amp;modestbranding=1&amp;enablejsapi=1&amp;cc_load_policy=0`;
     html = html.replace(/(<iframe id="aiHeroVideo"[^>]*?)data-src="https:\/\/www\.youtube-nocookie\.com\/embed\/[^"]*\?[^"]*"/, `$1data-src="${youtubeEmbedUrl}"`);
   }
-  const payload = { ...config, siteUrl, pageUrls: { home: siteUrl, aiAdMedia: `${siteUrl}/ai-ad-media.html` } };
+  const pageUrls = isLibecity ? { home: siteUrl } : { home: siteUrl, aiAdMedia: `${siteUrl}/ai-ad-media.html` };
+  const payload = { ...config, siteUrl, pageUrls };
   const script = `<script>window.DOGAZUKURI_VARIANT=${JSON.stringify(payload)};</script>`;
   html = html.replace(/<\/head>/i, `  ${script}\n</head>`);
   await writeFile(output, html);
 }
-// robots.txt + sitemap.xml for the public pages (same URLs as the canonical links above)
-const sitemapPages = ['', ...publicPages.filter((page) => page !== 'index.html'), 'space-demo.html'];
-const today = new Date().toISOString().slice(0, 10);
-await writeFile(join(dist, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${sitemapPages.map((page) => `  <url><loc>${siteUrl}/${page}</loc><lastmod>${today}</lastmod></url>`).join('\n')}\n</urlset>\n`);
-await writeFile(join(dist, 'robots.txt'), `User-agent: *\nAllow: /\n\nSitemap: ${siteUrl}/sitemap.xml\n`);
+
+if (isLibecity) {
+  const notFoundPath = join(dist, '404.html');
+  let notFound = await readFile(notFoundPath, 'utf8');
+  const basePath = new URL(siteUrl).pathname.replace(/\/+$/, '');
+  notFound = replaceRequired(notFound, /\s*<a class="btn btn--ghost" href="\/contact\.html">お問い合わせ<\/a>/, '', '404 contact button');
+  if (basePath) {
+    notFound = notFound.replace(/(href=")\/(favicon\.svg|fonts\/|css\/)/g, `$1${basePath}/$2`)
+      .replace(/href="\/"/g, `href="${basePath}/"`);
+  }
+  await writeFile(notFoundPath, notFound);
+  await writeFile(join(dist, 'robots.txt'), 'User-agent: *\nDisallow: /\n');
+} else {
+  // robots.txt + sitemap.xml for the public pages (same URLs as the canonical links above)
+  const sitemapPages = ['', ...publicPages.filter((page) => page !== 'index.html'), 'space-demo.html'];
+  const today = new Date().toISOString().slice(0, 10);
+  await writeFile(join(dist, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${sitemapPages.map((page) => `  <url><loc>${siteUrl}/${page}</loc><lastmod>${today}</lastmod></url>`).join('\n')}\n</urlset>\n`);
+  await writeFile(join(dist, 'robots.txt'), `User-agent: *\nAllow: /\n\nSitemap: ${siteUrl}/sitemap.xml\n`);
+}
 await writeFile(join(dist, 'variant-config.js'), `window.DOGAZUKURI_VARIANT=${JSON.stringify({ ...config, siteUrl })};\n`);
 console.log(`Built ${variantName} -> ${relative(root, dist)} (PUBLIC_SITE_URL=${siteUrl})`);
